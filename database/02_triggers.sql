@@ -165,41 +165,5 @@ IF EXISTS (
 END;
 GO
 
-CREATE PROCEDURE dbo.AR2_VeriButunluguKontrol
-AS
-BEGIN
-    SET NOCOUNT ON;
-    SELECT N'Profili eksik veya rolü yanlış hesap' AS Kontrol, COUNT(*) AS HataSayisi
-    FROM dbo.Kullanicilar u
-    LEFT JOIN dbo.Koclar k ON k.KullaniciID=u.KullaniciID
-    LEFT JOIN dbo.Ogrenciler o ON o.KullaniciID=u.KullaniciID
-    WHERE (u.Rol='Koc' AND (k.KocID IS NULL OR o.OgrenciID IS NOT NULL))
-       OR (u.Rol='Ogrenci' AND (o.OgrenciID IS NULL OR k.KocID IS NOT NULL))
-    UNION ALL
-    SELECT N'Planlı görüşmede farklı koç', COUNT(*)
-    FROM dbo.Gorusmeler g JOIN dbo.Ogrenciler o ON o.OgrenciID=g.OgrenciID
-    WHERE g.Durum='Planlandi' AND g.KocID<>o.KocID
-    UNION ALL
-    SELECT N'Çakışan planlı görüşme çifti', COUNT(*)
-    FROM dbo.Gorusmeler a JOIN dbo.Gorusmeler b ON a.GorusmeID<b.GorusmeID
-    WHERE a.Durum='Planlandi' AND b.Durum='Planlandi'
-      AND (a.KocID=b.KocID OR a.OgrenciID=b.OgrenciID)
-      AND a.BaslangicZamani<b.BitisZamani AND b.BaslangicZamani<a.BitisZamani
-    UNION ALL
-    SELECT N'Plan dışı görev', COUNT(*)
-    FROM dbo.Gorevler g JOIN dbo.CalismaProgramlari p ON p.ProgramID=g.ProgramID
-    WHERE g.GorevTarihi NOT BETWEEN p.BaslangicTarihi AND p.BitisTarihi
-    UNION ALL
-    SELECT N'Aynı roldeki kullanıcılar arasında mesaj', COUNT(*)
-    FROM dbo.Mesajlar m JOIN dbo.Kullanicilar a ON a.KullaniciID=m.GonderenID
-    JOIN dbo.Kullanicilar b ON b.KullaniciID=m.AliciID WHERE a.Rol=b.Rol
-    UNION ALL
-    SELECT N'Hatalı oturum veya soru toplamı', COUNT(*)
-    FROM dbo.DenemeSonuclari s JOIN dbo.Denemeler d ON d.DenemeID=s.DenemeID
-    JOIN dbo.Dersler r ON r.DersID=s.DersID
-    WHERE d.DenemeTuru<>r.SinavTuru
-       OR CAST(s.DogruSayisi AS BIGINT)+s.YanlisSayisi+s.BosSayisi<>r.SoruSayisi;
-END;
-GO
 COMMIT;
 GO

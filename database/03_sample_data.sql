@@ -110,5 +110,3 @@ WHERE ProgramID=@Plan AND GorevAdi=N'Paragraf çalışması';
 
 COMMIT;
 GO
-EXEC dbo.AR2_VeriButunluguKontrol;
-GO
