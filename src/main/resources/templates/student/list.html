@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${page})}"></head>
+<body class="app">
+<aside th:replace="~{fragments/layout :: sidebar}"></aside>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="content">
+
+  <section class="intro">
+    <div><h1>Öğrencilerim</h1><p>Okul bilgilerini ve akademik hedefleri yönet.</p></div>
+    <label class="search"><svg th:replace="~{fragments/layout :: icon('search')}"></svg><input type="search" id="search" aria-label="Öğrenci ara" placeholder="Öğrenci ara…"></label>
+  </section>
+  <section class="card roster">
+    <h2><svg th:replace="~{fragments/layout :: icon('users')}"></svg>Öğrenci listesi <span class="badge" id="count" th:text="${students.size()}"></span></h2>
+    <table th:unless="${students.empty}">
+      <thead><tr><th>Öğrenci</th><th>Okul</th><th>Puan türü</th><th>Hedef</th><th>Sıralama</th></tr></thead>
+      <tbody>
+        <tr th:each="s : ${students}" th:with="u=${s.kullanici}">
+          <td><a th:href="@{/ogrenciler/{id}(id=${s.ogrenciId})}" th:text="|${u.ad} ${u.soyad}|"></a>
+            <small th:text="${u.email}"></small></td>
+          <td th:text="${s.okul.okulAdi}"></td>
+          <td><span class="badge" th:text="${s.puanTuru}"></span></td>
+          <td><b th:text="${s.hedefUniversite}"></b><small th:text="${s.hedefBolum}"></small></td>
+          <td th:text="${s.hedefSiralama}"></td>
+        </tr>
+      </tbody>
+    </table>
+    <div id="no-results" class="empty" th:hidden="${!students.empty}" th:text="${students.empty ? 'Henüz öğrenciniz yok.' : 'Aramanızla eşleşen öğrenci yok.'}"></div>
+  </section>
+</main></body></html>

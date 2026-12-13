@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="home" viewBox="0 0 24 24"><path d="M3 10 12 2l9 8v11h-6v-7H9v7H3Z"/></symbol>
+  <symbol id="users" viewBox="0 0 24 24"><path d="M14 21v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2 M12 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M16 3a4 4 0 0 1 0 8m1 3q5 1 5 7"/></symbol>
+  <symbol id="exit" viewBox="0 0 24 24"><path d="M10 3H3v18h7m-1-9h13m-5-5 5 5-5 5"/></symbol>
+  <symbol id="eye" viewBox="0 0 24 24"><path d="M1 12Q12-5 23 12 12 29 1 12M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></symbol>
+  <symbol id="calendar" viewBox="0 0 24 24"><path d="M3 5h18v16H3ZM7 2v6m10-6v6M3 11h18"/></symbol>
+  <symbol id="check" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M7 12l3 3 7-7"/></symbol>
+  <symbol id="chart" viewBox="0 0 24 24"><path d="M4 20v-6m7 6V9m7 11V3"/></symbol>
+  <symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q8 2 2 4v15q6-2 10 2 4-4 10-2V4q-6-2-10 2v15"/></symbol>
+  <symbol id="video" viewBox="0 0 24 24"><path d="M2 5h13v14H2ZM15 10l7-4v12l-7-4"/></symbol>
+  <symbol id="phone" viewBox="0 0 24 24"><path d="M3 3h5l2 6-3 2 6 6 2-3 6 2v5Q5 23 3 3"/></symbol>
+  <symbol id="tasks" viewBox="0 0 24 24"><path d="M7 4H3v18h17V4h-4M8 2h8v5H8ZM7 14l3 3 6-6"/></symbol>
+  <symbol id="left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="target" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 12v.1"/></symbol>
+  <symbol id="search" viewBox="0 0 24 24"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 6 6"/></symbol>
+</svg>
