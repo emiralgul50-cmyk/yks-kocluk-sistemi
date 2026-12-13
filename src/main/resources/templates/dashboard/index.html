@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${page})}"></head>
+<body class="app">
+<aside th:replace="~{fragments/layout :: sidebar}"></aside>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="content">
+
+  <section class="intro">
+    <div><h1 th:text="|Merhaba ${me.name()},|"></h1>
+      <p th:text="${me.coach() ? 'Öğrencilerinin çalışma durumunu ve deneme sonuçlarını incele.' : 'Haftalık planını ve deneme sonuçlarını buradan takip et.'}"></p>
+    </div>
+    <div class="weeks">
+      <a th:if="${week != 0}" th:href="@{/(tur=${type})}">Bu hafta</a>
+      <div class="pager">
+        <a aria-label="Önceki hafta" th:if="${week > -520}" th:href="@{/(hafta=${week - 1},tur=${type})}"><svg th:replace="~{fragments/layout :: icon('left')}"></svg></a>
+        <span th:text="${dates}"></span>
+        <a aria-label="Sonraki hafta" th:if="${week < 520}" th:href="@{/(hafta=${week + 1},tur=${type})}"><svg th:replace="~{fragments/layout :: icon('right')}"></svg></a>
+      </div>
+    </div>
+  </section>
+  <section class="stats" aria-label="Özet">
+    <a th:if="${me.coach()}" class="card stat" th:href="@{/ogrenciler}"><i><svg th:replace="~{fragments/layout :: icon('users')}"></svg></i>
+      <div>Toplam öğrenci<strong th:text="${students.size()}"></strong></div></a>
+    <div th:unless="${me.coach()}" class="card stat"><i><svg th:replace="~{fragments/layout :: icon('target')}"></svg></i>
+      <div>Hedef sıralama<strong th:text="${students[0].HedefSiralama}"></strong></div></div>
+    <div class="card stat"><i><svg th:replace="~{fragments/layout :: icon('calendar')}"></svg></i><div>Haftalık görüşme<strong th:text="${meetingCount}"></strong></div></div>
+    <div class="card stat"><i><svg th:replace="~{fragments/layout :: icon('check')}"></svg></i><div>Tamamlanan görev<strong th:text="|${completed} / ${tasks.size()}|"></strong></div></div>
+    <div class="card stat" title="Son iki aynı tür sınavın net farkı. Koç için en az iki sonucu bulunan öğrencilerin ortalaması.">
+      <i><svg th:replace="~{fragments/layout :: icon('chart')}"></svg></i><div th:with="label=${me.coach() ? 'Ort. net farkı' : 'Net farkı'}">
+        <span th:text="|${type} · ${label}|"></span>
+        <strong th:class="${delta.startsWith('-') ? 'negative' : 'positive'}" th:text="${delta}"></strong>
+      </div>
+    </div>
+  </section>
+  <div class="panels">
+    <section class="card">
+      <h2><svg th:replace="~{fragments/layout :: icon('calendar')}"></svg>Yaklaşan görüşmeler</h2>
+      <div class="empty" th:if="${meetings.empty}"><svg th:replace="~{fragments/layout :: icon('calendar')}"></svg><span>Yaklaşan görüşme yok.</span></div>
+      <div class="row" th:each="m : ${meetings}">
+        <span class="badge" th:text="${m.Zaman}"></span>
+        <b th:text="${me.coach() ? m.Ogrenci : m.Koc}"></b>
+        <span class="end" th:if="${m.GorusmeTuru == 'Sesli'}" aria-label="Sesli"><svg th:replace="~{fragments/layout :: icon('phone')}"></svg></span>
+        <span class="end" th:unless="${m.GorusmeTuru == 'Sesli'}" aria-label="Görüntülü"><svg th:replace="~{fragments/layout :: icon('video')}"></svg></span>
+      </div>
+    </section>
+    <section class="card">
+      <h2><svg th:replace="~{fragments/layout :: icon('book')}"></svg>Haftalık çalışma programı</h2>
+      <div class="empty" th:if="${progress.empty}"><svg th:replace="~{fragments/layout :: icon('book')}"></svg><span>Bu haftaya ait çalışma görevi yok.</span></div>
+      <div class="row lesson" th:each="p : ${progress}">
+        <b th:text="${p.key}"></b>
+        <progress max="100" th:value="${p.value}" th:attr="aria-label=${p.key}"></progress>
+        <span th:text="|%${#numbers.formatInteger(p.value,1)}|"></span>
+      </div>
+    </section>
+    <section class="card">
+      <h2><svg th:replace="~{fragments/layout :: icon('tasks')}"></svg><span th:text="${me.coach() ? 'Öğrenci görevleri' : 'Görevlerim'}"></span></h2>
+      <div class="empty" th:if="${tasks.empty}"><svg th:replace="~{fragments/layout :: icon('tasks')}"></svg><span>Bu hafta için görev bulunmuyor.</span></div>
+      <div class="scroll">
+        <div class="row" th:each="t : ${tasks}" th:classappend="${t.Bitti == 1 ? 'done' : 'waiting'}">
+          <span class="mark" th:text="${t.Bitti == 1 ? '✓' : ''}"></span>
+          <div><b th:text="${t.GorevAdi}"></b>
+            <small th:text="|${me.coach() ? t.Ad : t.KonuAdi} · ${t.Bitti == 1 ? 'Tamamlandı' : 'Bekliyor'}|"></small>
+          </div>
+          <span class="end" th:text="${t.Gun}"></span>
+        </div>
+      </div>
+    </section>
+    <section class="card exams" id="denemeler">
+      <h2><svg th:replace="~{fragments/layout :: icon('chart')}"></svg>Deneme analizi
+        <span class="tabs"><a th:each="x : ${#strings.arraySplit('TYT,AYT', ',')}" th:text="${x}" th:classappend="${type == x ? 'selected' : ''}"
+          th:href="@{/(hafta=${week},tur=${x})}+'#denemeler'"></a></span>
+      </h2>
+      <div class="empty" th:if="${scores.empty}"><svg th:replace="~{fragments/layout :: icon('chart')}"></svg><span th:text="|${type} sonucu bulunmuyor.|"></span></div>
+      <div th:unless="${scores.empty}">
+        <div class="chartbar">
+          <select th:if="${me.coach()}" id="series" aria-label="Deneme sonuçları için öğrenci seçin"></select>
+          <small>Son 5 deneme</small>
+        </div>
+        <div id="chart" class="chart"></div>
+        <script type="application/json" id="net-data" th:inline="javascript">[[${scores}]]</script>
+      </div>
+    </section>
+  </div>
+  <section class="card profile" th:unless="${me.coach()}" th:with="s=${students[0]}">
+    <h2><svg th:replace="~{fragments/layout :: icon('target')}"></svg>Akademik hedefim</h2>
+    <div class="row"><b th:text="|${s.HedefUniversite} · ${s.HedefBolum} (${s.PuanTuru})|"></b>
+      <span class="end" th:text="|Koçum · ${s.Koc}|"></span></div>
+  </section>
+</main></body></html>

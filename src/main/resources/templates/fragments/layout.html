@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="|${title} · YKS Koçluk Sistemi|"></title>
+  <link rel="icon" th:href="@{/images/logo.svg}">
+  <link rel="stylesheet" th:href="@{/css/theme.css}">
+  <script defer th:src="@{/js/panel.js}"></script>
+</head>
+<body>
+<svg th:fragment="icon(key)" class="icon" aria-hidden="true"><use th:href="|@{/images/icons.svg}#${key}|"></use></svg>
+<aside th:fragment="sidebar" class="sidebar">
+  <a class="brand" th:href="@{/}"><img th:src="@{/images/logo.svg}" alt="">YKS<br>Koçluk Sistemi</a>
+  <nav aria-label="Ana menü">
+    <a th:href="@{/}" th:attr="aria-current=${page == 'Ana Panel' ? 'page' : null}">
+      <svg th:replace="~{fragments/layout :: icon('home')}"></svg>Ana Panel</a>
+    <a th:if="${me.coach()}" th:href="@{/ogrenciler}" th:attr="aria-current=${page == 'Öğrenciler' ? 'page' : null}">
+      <svg th:replace="~{fragments/layout :: icon('users')}"></svg>Öğrenciler</a>
+  </nav>
+  <form th:action="@{/logout}" method="post"><button class="exit">
+    <svg th:replace="~{fragments/layout :: icon('exit')}"></svg>Çıkış Yap</button></form>
+</aside>
+<header th:fragment="header" class="top">
+  <strong th:text="${page}"></strong>
+  <div class="who"><span class="avatar" th:text="${me.initials()}"></span>
+    <div><b th:text="${me.fullName()}"></b><small th:text="${me.coach() ? 'Koç' : 'Öğrenci'}"></small></div>
+  </div>
+</header>
+</body></html>
