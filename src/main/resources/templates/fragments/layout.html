@@ -17,6 +17,29 @@
       <svg th:replace="~{fragments/layout :: icon('home')}"></svg>Ana Panel</a>
     <a th:if="${me.coach()}" th:href="@{/ogrenciler}" th:attr="aria-current=${page == 'Öğrenciler' ? 'page' : null}">
       <svg th:replace="~{fragments/layout :: icon('users')}"></svg>Öğrenciler</a>
+      <a th:href="@{/meetings}"
+         th:attr="aria-current=${page == 'Görüşmeler' ? 'page' : null}">
+          <svg th:replace="~{fragments/layout :: icon('video')}"></svg>
+          Görüşmeler
+      </a>
+
+      <a th:href="@{/messages}"
+         th:attr="aria-current=${page == 'Mesajlaşma' ? 'page' : null}">
+          <svg th:replace="~{fragments/layout :: icon('message')}"></svg>
+          Mesajlaşma
+      </a>
+
+      <a th:href="@{/study-plans}"
+         th:attr="aria-current=${page == 'Çalışma Programı' ? 'page' : null}">
+          <svg th:replace="~{fragments/layout :: icon('calendar')}"></svg>
+          Çalışma Programı
+      </a>
+
+      <a th:href="@{/tasks}"
+         th:attr="aria-current=${page == 'Görev Takibi' ? 'page' : null}">
+          <svg th:replace="~{fragments/layout :: icon('tasks')}"></svg>
+          Görev Takibi
+      </a>
   </nav>
   <form th:action="@{/logout}" method="post"><button class="exit">
     <svg th:replace="~{fragments/layout :: icon('exit')}"></svg>Çıkış Yap</button></form>
