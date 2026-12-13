@@ -50,7 +50,7 @@ public class Koc {
         this.deneyimYili = deneyimYili;
     }
 
-    public Integer getKocID() {
+    public Integer getKocId() {
         return kocId;
     }
 

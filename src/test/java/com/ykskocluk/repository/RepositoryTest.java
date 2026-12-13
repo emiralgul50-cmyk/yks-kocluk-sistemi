@@ -12,6 +12,10 @@ import org.springframework.boot.test.context.SpringBootTest;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.ykskocluk.user.entity.Kullanici;
+import com.ykskocluk.user.entity.Koc;
+import com.ykskocluk.student.entity.Ogrenci;
+
+import java.util.List;
 
 @SpringBootTest
 public class RepositoryTest {
@@ -48,6 +52,80 @@ public class RepositoryTest {
         assertEquals("Ece", kullanici.getAd());
         assertEquals("Gün", kullanici.getSoyad());
         assertEquals("Ogrenci", kullanici.getRol());
+
+    }
+
+    @Test
+    void kocaAitOgrencileriListelemeTest() {
+
+        Kullanici kullanici = kullaniciRepository
+                .findByEmail("ada@example.invalid")
+                .orElseThrow();
+
+        Koc koc = kocRepository
+                .findByKullanici_KullaniciId(kullanici.getKullaniciId())
+                .orElseThrow();
+
+        List<Ogrenci> ogrenciler = ogrenciRepository
+                .findByKoc_KocId(koc.getKocId());
+
+        assertEquals(2, ogrenciler.size());
+
+        for (Ogrenci ogrenci : ogrenciler) {
+            System.out.println(
+                    ogrenci.getKullanici().getAd() + " " +
+                            ogrenci.getKullanici().getSoyad()
+            );
+        }
+    }
+
+    @Test
+    void ogrenciOkulBilgisiTest() {
+
+        Kullanici kullanici = kullaniciRepository
+                .findByEmail("ece@example.invalid")
+                .orElseThrow();
+
+        Ogrenci ogrenci = ogrenciRepository
+                .findByKullanici_KullaniciId(kullanici.getKullaniciId())
+                .orElseThrow();
+
+        assertEquals("Örnek Ufuk Anadolu Lisesi",
+                ogrenci.getOkul().getOkulAdi());
+
+        assertEquals("İstanbul", ogrenci.getOkul().getIl());
+
+        assertEquals("Kadıköy", ogrenci.getOkul().getIlce());
+
+        assertEquals("SAY", ogrenci.getPuanTuru());
+
+        assertEquals("İTÜ", ogrenci.getHedefUniversite());
+
+    }
+
+    @Test
+    void puanTuruneGoreOgrenciFiltrelemeTest() {
+
+        Kullanici kullanici = kullaniciRepository
+                .findByEmail("ada@example.invalid")
+                .orElseThrow();
+
+        Koc koc = kocRepository
+                .findByKullanici_KullaniciId(kullanici.getKullaniciId())
+                .orElseThrow();
+
+        List<Ogrenci> ogrenciler = ogrenciRepository
+                .findByKoc_KocIdAndPuanTuru(koc.getKocId(), "SAY");
+
+        assertEquals(1, ogrenciler.size());
+
+        assertEquals("Ece", ogrenciler.get(0)
+                .getKullanici().getAd());
+
+        assertEquals("Gün", ogrenciler.get(0)
+                .getKullanici().getSoyad());
+
+        assertEquals("SAY", ogrenciler.get(0).getPuanTuru());
 
     }
 }
