@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{studyplan/parts :: head('Mesajlar')}"></head>
+<body><main class="container-xl">
+<header th:replace="~{studyplan/parts :: top('Mesajlar','/messages')}"></header>
+<div class="chat">
+  <aside>
+    <h2>Sohbetler</h2>
+    <a class="contact" th:each="p : ${choices}" th:classappend="${p.student==sid} ? 'active'"
+       th:href="@{/messages(student=${p.student})}">
+      <span th:text="${p.name}"></span>
+      <b class="badge bg-primary" th:text="${counts[p.peer] ?: 0}" title="Okunmamış"></b>
+    </a>
+  </aside>
+  <section>
+    <div class="line">
+      <h2 th:text="${pair.name}"></h2>
+      <a th:href="@{/messages(student=${sid})}">Yenile</a>
+      <form th:if="${counts[pair.peer] != null}" method="post" th:action="@{/messages/read}">
+        <input type="hidden" name="student" th:value="${sid}">
+        <input type="hidden" name="last" th:value="${last}">
+        <button>Okundu işaretle</button>
+      </form>
+    </div>
+    <div id="history">
+      <p th:if="${rows.empty}">Henüz mesaj yok.</p>
+      <article th:each="m : ${rows}" th:classappend="${m.mine} ? 'mine'">
+        <small th:text="${m.mine ? 'Siz → '+pair.name : pair.name+' → Siz'}"></small>
+        <p class="text" th:text="${m.body}"></p>
+        <small th:text="|${#temporals.format(m.sent,'dd.MM.yyyy HH:mm')} · ${m.seen ? 'Okundu' : 'Okunmadı'}|"></small>
+      </article>
+    </div>
+    <form method="post" th:action="@{/messages}" class="line">
+      <input type="hidden" name="student" th:value="${sid}">
+      <input type="hidden" name="recipient" th:value="${pair.peer}">
+      <textarea name="body" required placeholder="Mesaj yazın…" aria-label="Mesaj"></textarea>
+      <button>Gönder</button>
+    </form>
+  </section>
+</div>
+</main></body></html>
