@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{studyplan/parts :: head('Görüşmeler')}"></head>
+<body><main class="container-xl">
+<header th:replace="~{studyplan/parts :: top('Görüşmeler','/meetings')}"></header>
+<script defer src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@fullcalendar/core@6.1.15/locales/tr.global.min.js"></script>
+<section class="line">
+  <strong th:text="|${#temporals.format(monday,'dd.MM')} haftası · Tamamlanan hedefler|"></strong>
+  <span th:text="${goals.contains('Sesli') ? '✓ Sesli' : '○ Sesli'}"></span>
+  <span th:text="${goals.contains('Goruntulu') ? '✓ Görüntülü' : '○ Görüntülü'}"></span>
+</section>
+<details th:if="${pair.coach}" id="meetingForm">
+  <summary>Görüşme oluştur / düzenle</summary>
+  <form class="fields" method="post" th:action="@{/meetings}">
+    <input type="hidden" name="student" th:value="${sid}"><input type="hidden" name="id">
+    <label>Tür<select name="type"><option value="Sesli">Sesli</option><option value="Goruntulu">Görüntülü</option></select></label>
+    <label>Başlangıç<input type="datetime-local" step="any" name="start" required></label>
+    <label>Bitiş<input type="datetime-local" step="any" name="end" required></label>
+    <label>Zoom bağlantısı<input type="url" name="link" maxlength="500" placeholder="https://zoom.us/j/…"></label>
+    <label>Görüşme notu<textarea name="note"></textarea></label>
+    <div><button>Kaydet</button> <button type="reset" class="light">Yeni</button></div>
+  </form>
+</details>
+<section id="calendar"></section>
+<div class="line"><h2>Görüşme listesi</h2>
+<select id="period" aria-label="Dönem"><option value="">Tümü</option><option>Bugün</option><option>Yarın</option><option>Yaklaşan</option><option>Geçmiş</option></select></div>
+<p id="noMeetings" th:hidden="${!rows.empty}">Bu seçimde görüşme yok.</p>
+<section class="meeting" th:each="m : ${rows}" th:id="|event${m.id}|"
+ th:attr="data-id=${m.id},data-start=${m.start.toString()},data-end=${m.end.toString()},data-type=${m.type},data-link=${m.link},data-state=${m.state()},data-period=${(m.start.toLocalDate().equals(now.toLocalDate()) ? 'Bugün ' : '') + (m.start.toLocalDate().equals(now.toLocalDate().plusDays(1)) ? 'Yarın ' : '') + (m.end.isBefore(now) ? 'Geçmiş' : (m.status=='Planlandi' ? 'Yaklaşan' : ''))}">
+  <div class="line"><strong th:text="${m.label()}"></strong>
+    <span th:text="|${#temporals.format(m.start,'dd.MM.yyyy HH:mm')} – ${#temporals.format(m.end,'dd.MM.yyyy HH:mm')}|"></span>
+    <span class="badge bg-secondary" th:text="${m.state()}"></span>
+    <a th:if="${m.link!=null and m.status=='Planlandi'}" th:href="${m.link}" rel="noopener noreferrer" target="_blank">Zoom’a katıl</a>
+  </div>
+  <p class="text" th:text="${m.note}"></p>
+  <form class="line" th:if="${pair.coach}" method="post" th:action="@{/meetings/update}">
+    <input type="hidden" name="student" th:value="${sid}"><input type="hidden" name="id" th:value="${m.id}">
+    <textarea aria-label="Görüşme notu" name="note" th:text="${m.note}"></textarea>
+    <button name="action" value="note">Notu kaydet</button>
+    <th:block th:if="${m.status=='Planlandi'}">
+      <button type="button" class="edit light">Düzenle</button>
+      <button name="action" value="finish">Tamamlandı</button>
+      <button name="action" value="cancel" class="danger">İptal et</button>
+    </th:block>
+  </form>
+</section>
+</main></body></html>
