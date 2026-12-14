@@ -17,16 +17,21 @@ document.addEventListener("DOMContentLoaded", () => {
       meetings.forEach(row => row.hidden = !row.dataset.period.includes(period.value));
       one("#noMeetings").hidden = meetings.some(row => !row.hidden);
     };
+    all(".agenda a").forEach(link => link.onclick = () => {
+      period.value = "";
+      period.onchange();
+    });
+    const theme = getComputedStyle(document.documentElement);
     if (window.FullCalendar) {
       new FullCalendar.Calendar(one("#calendar"), {
-        locale: "tr", firstDay: 1, height: "auto", displayEventTime: true,
+        locale: "tr", firstDay: 1, height: 505, displayEventTime: true,
         initialView: innerWidth < 640 ? "listWeek" : "dayGridMonth",
         headerToolbar: {left:"prev,next", center:"title", right:"dayGridMonth,listWeek"},
         events: meetings.map(row => ({
           id: row.id, start: row.dataset.start, end: row.dataset.end,
           title: row.querySelector("strong").textContent + " · " + row.dataset.state,
-          color: row.dataset.state === "İptal" ? "#64748b" :
-            row.dataset.type === "Sesli" ? "#08766b" : "#4d52ba"
+          color: row.dataset.state === "İptal" ? theme.getPropertyValue("--text-secondary").trim() :
+            row.dataset.type === "Sesli" ? theme.getPropertyValue("--green-900").trim() : theme.getPropertyValue("--green-800").trim()
         })),
         eventClick({event}) {
           period.value = "";
@@ -50,7 +55,12 @@ document.addEventListener("DOMContentLoaded", () => {
         row.hidden = !!((week.value && week.value !== t.plan) ||
           (day.value && day.value !== t.day) || (state.value && state.value !== t.done));
       });
-      one("#noTasks").hidden = tasks.some(row => !row.hidden);
+      const visible = tasks.filter(row => !row.hidden);
+      const completed = visible.filter(row => row.dataset.done === "true").length;
+      const percent = visible.length ? Math.round(100 * completed / visible.length) : 0;
+      one("#progress").value = percent;
+      one("#ratio").textContent = completed + " / " + visible.length + " tamamlandı · %" + percent;
+      one("#noTasks").hidden = visible.length > 0;
     }
     week.onchange = day.onchange = state.onchange = filter;
     all("button[data-day]").forEach(btn => btn.onclick = () => {

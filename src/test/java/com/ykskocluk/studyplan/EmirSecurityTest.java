@@ -1,5 +1,16 @@
 package com.ykskocluk.studyplan;
 
+import com.ykskocluk.dashboard.PanelAccount;
+import com.ykskocluk.security.WebSecurity;
+import com.ykskocluk.user.entity.Kullanici;
+import com.ykskocluk.user.repository.KullaniciRepository;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.mock.web.MockHttpSession;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.authenticated;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import com.ykskocluk.message.MessageController;
 import com.ykskocluk.message.MessageService;
 import java.util.List;
@@ -27,7 +38,7 @@ class EmirSecurityTest {
     @org.springframework.boot.test.context.TestConfiguration
     @EnableWebMvc
     @EnableWebSecurity
-    @Import({ModuleAdvice.class, MessageController.class})
+    @Import({WebSecurity.class, ModuleAdvice.class, MessageController.class})
     static class Web {
         @Bean ThymeleafViewResolver views() {
             var templates = new ClassLoaderTemplateResolver();
@@ -43,11 +54,42 @@ class EmirSecurityTest {
         }
     }
 
+    @MockitoBean KullaniciRepository users;
+
+    @ParameterizedTest
+    @CsvSource({"Koc,KOC", "Ogrenci,OGRENCI"})
+    void panelLoginAndLogout(String role, String authority, @Autowired WebApplicationContext context,
+                             @Autowired BCryptPasswordEncoder encoder) throws Exception {
+        var mvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
+        String email = "test@example.org";
+        String secret = java.util.UUID.randomUUID().toString();
+        var account = mock(Kullanici.class);
+        when(account.getEmail()).thenReturn(email);
+        when(account.getRol()).thenReturn(role);
+        when(account.getSifreHash()).thenReturn(encoder.encode(secret));
+        when(users.findByEmail(email)).thenReturn(java.util.Optional.of(account));
+        var result = mvc.perform(post("/login").with(csrf()).param("username", email).param("password", secret))
+                .andExpect(authenticated().withUsername(email).withRoles(authority))
+                .andExpect(redirectedUrl("/")).andReturn();
+        var session = (MockHttpSession) result.getRequest().getSession(false);
+        when(lookup.current(any())).thenReturn(new PanelAccount("Test","Hesabı",role.equals("Koc"),2));
+        when(access.choices()).thenReturn(List.of(new StudentAccess.Pair(3,2,4,5,"Ece",role.equals("Koc"))));
+        mvc.perform(get("/messages").session(session)).andExpect(status().isOk())
+                .andExpect(content().string(containsString("Test Hesabı")));
+        mvc.perform(post("/logout").session(session).with(csrf())).andExpect(redirectedUrl("/login?logout"));
+        assertTrue(session.isInvalid());
+        for (String path : List.of("/meetings","/messages","/tasks","/study-plans")) {
+            mvc.perform(get(path)).andExpect(redirectedUrl("/login"));
+        }
+    }
+
+    @MockitoBean PanelAccount.Lookup lookup;
     @MockitoBean StudentAccess access;
     @MockitoBean MessageService messages;
 
     @Test void protectedPost(@Autowired WebApplicationContext context) throws Exception {
         var mvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
+        when(lookup.current(any())).thenReturn(new PanelAccount("Test","Koç",true,2));
         var login = user("coach@example.org");
         when(access.choices()).thenReturn(List.of(new StudentAccess.Pair(3,2,4,5,"Ece",true)));
         mvc.perform(get("/messages").with(login)).andExpect(status().isOk())
