@@ -11,7 +11,7 @@ FROM sys.tables t JOIN sys.partitions p ON p.object_id=t.object_id
 WHERE t.is_ms_shipped=0 AND p.index_id IN (0,1);
 
 SELECT u.Ad, u.Soyad, d.DenemeAdi, d.SinavTarihi,
-       CAST(SUM(s.DogruSayisi-s.YanlisSayisi/4.0) AS DECIMAL(7,2)) AS Net
+       CAST(SUM(s.DogruSayisi-s.YanlisSayisi/4.0) AS DECIMAL(15,2)) AS Net
 FROM dbo.Denemeler d
 JOIN dbo.DenemeSonuclari s ON s.DenemeID=d.DenemeID
 JOIN dbo.Ogrenciler o ON o.OgrenciID=d.OgrenciID

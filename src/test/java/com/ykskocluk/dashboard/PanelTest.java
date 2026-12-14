@@ -6,6 +6,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,6 +23,7 @@ class PanelTest {
     @Autowired WebApplicationContext context;
     @Autowired OgrenciRepository students;
     @Autowired KullaniciRepository users;
+    @Autowired JdbcTemplate db;
     MockMvc mvc;
 
     @BeforeEach
@@ -45,6 +47,27 @@ class PanelTest {
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
         assertTrue(result.contains("Ece"));
         assertFalse(result.contains("Can Koru"));
+    }
+
+    @Test
+    @Transactional
+    void dashboardAcceptsTheFullSupportedNetRange() throws Exception {
+        db.update("""
+            SET NOCOUNT ON;
+            INSERT dbo.Dersler (SinavTuru,DersAdi,SoruSayisi) VALUES ('AYT',N'Net sınırı testi',1000002);
+            DECLARE @course int = SCOPE_IDENTITY();
+            INSERT dbo.Denemeler (OgrenciID,DenemeAdi,DenemeTuru,YayinAdi,SinavTarihi)
+            SELECT o.OgrenciID,N'Net sınırı testi','AYT',N'Örnek','2090-01-01'
+            FROM dbo.Ogrenciler o JOIN dbo.Kullanicilar u ON u.KullaniciID=o.KullaniciID
+            WHERE u.Email='ece@example.invalid';
+            DECLARE @exam int = SCOPE_IDENTITY();
+            INSERT dbo.DenemeSonuclari (DenemeID,DersID,DogruSayisi,YanlisSayisi,BosSayisi)
+            VALUES (@exam,@course,1000001,1,0);
+            SET NOCOUNT OFF;
+            """);
+        var response = mvc.perform(get("/").param("tur", "AYT").with(user("ece@example.invalid").roles("OGRENCI")))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        assertTrue(response.contains("1000000.75"));
     }
 
     @Test

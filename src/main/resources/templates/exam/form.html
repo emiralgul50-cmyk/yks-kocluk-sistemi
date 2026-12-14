@@ -1,14 +1,14 @@
 <!doctype html>
 <html lang="tr" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head('Deneme kaydı')}"></head>
-<body class="app exam-app">
+<body class="app responsive-app">
 <th:block th:replace="~{exam/layout :: shell}"></th:block>
 <main class="content emir exams" th:with="exam=${editor.exam()}">
   <section class="intro">
     <div><h1 th:text="${examId == null ? 'Deneme ekle' : 'Denemeyi düzenle'}"></h1><p th:text="${pair.name()}"></p></div>
     <a class="secondary" th:href="@{/denemeler(student=${sid},type=${exam.type()})}">Deneme geçmişi</a>
   </section>
-  <nav class="emir-tabs line exam-actions" aria-label="Deneme türü">
+  <nav class="exam-types line exam-actions" aria-label="Deneme türü">
     <a th:each="kind : ${T(com.ykskocluk.exam.ExamType).values()}"
        th:href="@{/denemeler/form(student=${sid},id=${examId},type=${kind})}"
        th:attr="aria-current=${exam.type() == kind ? 'page' : null}" th:text="${kind}"></a>

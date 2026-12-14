@@ -10,6 +10,9 @@
 </head>
 <body>
 <svg th:fragment="icon(key)" class="icon" aria-hidden="true"><use th:href="|@{/images/icons.svg}#${key}|"></use></svg>
+<button th:fragment="mobileMenu" type="button" class="mobile-menu-toggle" aria-controls="app-sidebar" aria-expanded="false">
+  Menü
+</button>
 <aside th:fragment="sidebar" id="app-sidebar" class="sidebar">
   <a class="brand" th:href="@{/}"><img th:src="@{/images/logo.svg}" alt="">YKS<br>Koçluk Sistemi</a>
   <nav aria-label="Ana menü">

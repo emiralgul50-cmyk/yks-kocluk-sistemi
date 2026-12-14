@@ -9,7 +9,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.sql.Date;
 import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.List;
@@ -36,7 +35,7 @@ public class ExamService {
     public record Editor(Exam exam, List<Course> courses, Map<Integer, ExamResult> results, List<Score> archived) {}
 
     private static final RowMapper<Exam> EXAM = (r,i) -> new Exam(r.getInt("DenemeID"), r.getString("DenemeAdi"),
-            r.getString("YayinAdi"), r.getDate("SinavTarihi").toLocalDate(), ExamType.valueOf(r.getString("DenemeTuru")));
+            r.getString("YayinAdi"), LocalDate.parse(r.getString("SinavTarihi")), ExamType.valueOf(r.getString("DenemeTuru")));
 
     private final JdbcTemplate db;
     private final StudentAccess access;
@@ -51,8 +50,8 @@ public class ExamService {
     public List<Entry> history(int student, ExamType type) {
         access.get(student);
         var exams = db.query("""
-            SELECT DenemeID,DenemeAdi,YayinAdi,SinavTarihi,DenemeTuru FROM dbo.Denemeler WITH (HOLDLOCK)
-            WHERE OgrenciID=? AND DenemeTuru=? ORDER BY SinavTarihi,DenemeID
+            SELECT DenemeID,DenemeAdi,YayinAdi,CONVERT(char(10),SinavTarihi,23) AS SinavTarihi,DenemeTuru
+            FROM dbo.Denemeler WITH (HOLDLOCK) WHERE OgrenciID=? AND DenemeTuru=? ORDER BY SinavTarihi,DenemeID
             """, EXAM, student, type.name());
         var byExam = scores(student, type, null).stream().collect(Collectors.groupingBy(Score::exam));
         return exams.stream().map(exam -> new Entry(exam, byExam.getOrDefault(exam.id, List.of()))).toList();
@@ -93,10 +92,11 @@ public class ExamService {
         boolean sameType = previous != null && previous.type == form.type;
         check(!scored.isEmpty() || (sameType && scores(student, form.type, id).stream()
                 .anyMatch(score -> !seen.contains(score.result.course()))), "En az bir ders sonucu girin.");
-        Date date = Date.valueOf(form.date);
+        // ISO date parameters avoid the JDBC driver's legacy calendar conversion.
+        String date = form.date.toString();
         check(db.queryForObject("""
             SELECT COUNT(*) FROM dbo.Denemeler WHERE OgrenciID=? AND DenemeID<>? AND DenemeTuru=?
-              AND SinavTarihi=? AND DenemeAdi=? AND YayinAdi=?
+              AND SinavTarihi=CONVERT(date,?,23) AND DenemeAdi=? AND YayinAdi=?
             """, Integer.class, student, id == null ? 0 : id, form.type.name(), date, name, publisher) == 0,
                 "Bu öğrenci için aynı deneme zaten kayıtlı.");
         int exam;
@@ -105,7 +105,7 @@ public class ExamService {
                 SET NOCOUNT ON;
                 DECLARE @ids table (id int);
                 INSERT dbo.Denemeler (OgrenciID,DenemeAdi,DenemeTuru,YayinAdi,SinavTarihi)
-                OUTPUT INSERTED.DenemeID INTO @ids VALUES (?,?,?,?,?);
+                OUTPUT INSERTED.DenemeID INTO @ids VALUES (?,?,?,?,CONVERT(date,?,23));
                 SET NOCOUNT OFF;
                 SELECT id FROM @ids;
                 """, Integer.class, student, name, form.type.name(), publisher, date);
@@ -118,7 +118,7 @@ public class ExamService {
                 db.update("DELETE FROM dbo.DenemeSonuclari WHERE DenemeID=?", exam);
             }
             changed(db.update("""
-                UPDATE dbo.Denemeler SET DenemeAdi=?,DenemeTuru=?,YayinAdi=?,SinavTarihi=?
+                UPDATE dbo.Denemeler SET DenemeAdi=?,DenemeTuru=?,YayinAdi=?,SinavTarihi=CONVERT(date,?,23)
                 WHERE DenemeID=? AND OgrenciID=?
                 """, name, form.type.name(), publisher, date, exam, student));
         }
@@ -148,7 +148,8 @@ public class ExamService {
 
     private Exam getExam(int student, int id) {
         return db.query("""
-            SELECT DenemeID,DenemeAdi,YayinAdi,SinavTarihi,DenemeTuru FROM dbo.Denemeler WITH (HOLDLOCK)
+            SELECT DenemeID,DenemeAdi,YayinAdi,CONVERT(char(10),SinavTarihi,23) AS SinavTarihi,DenemeTuru
+            FROM dbo.Denemeler WITH (HOLDLOCK)
             WHERE OgrenciID=? AND DenemeID=?
             """, EXAM, student, id).stream().findFirst().orElseThrow(StudentAccess::denied);
     }

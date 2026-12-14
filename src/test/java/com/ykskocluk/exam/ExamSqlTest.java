@@ -113,6 +113,22 @@ class ExamSqlTest {
     }
 
     @Test
+    void sqlDatePreservesCalendarDatesBeforeTheGregorianCutover() {
+        when(session.current()).thenReturn(ADA);
+        int student = student(ECE);
+        int course = catalog.courses("TYT", "SAY").stream().filter(c -> c.name().equals("Türkçe"))
+                .findFirst().orElseThrow().id();
+        var day = LocalDate.of(1582, 10, 10);
+        String name = "Tarih doğrulaması " + UUID.randomUUID();
+        exams.save(student, null, new Form(name, "Örnek", day, ExamType.TYT, List.of(new ExamResult(course, 40, 0, 0))));
+        var entry = exams.history(student, ExamType.TYT).stream()
+                .filter(e -> e.exam().name().equals(name)).findFirst().orElseThrow();
+        assertEquals(day, entry.exam().date());
+        assertEquals(day.toString(), db.queryForObject("SELECT CONVERT(char(10),SinavTarihi,23) FROM dbo.Denemeler WHERE DenemeID=?",
+                String.class, entry.exam().id()));
+    }
+
+    @Test
     void editingMetadataPreservesScoresAfterStudentChangesTrack() {
         when(session.current()).thenReturn(ADA);
         int student = student(ECE);

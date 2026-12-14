@@ -1,9 +1,3 @@
-const menuToggle = document.querySelector('.exam-menu-toggle');
-menuToggle?.addEventListener('click', () => {
-    const open = document.body.classList.toggle('exam-menu-open');
-    menuToggle.setAttribute('aria-expanded', String(open));
-});
-
 document.querySelectorAll('form[data-confirm]').forEach(form => {
     form.addEventListener('submit', event => {
         if (!window.confirm(form.dataset.confirm)) event.preventDefault();

@@ -1,13 +1,13 @@
 <!doctype html>
 <html lang="tr" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head('Denemeler')}"></head>
-<body class="app exam-app">
+<body class="app responsive-app">
 <script defer th:src="@{/webjars/chart.js/4.5.1/dist/chart.umd.min.js}"></script>
 <th:block th:replace="~{exam/layout :: shell}"></th:block>
 <main class="content emir exams">
   <section class="intro">
     <div><h1>Denemeler</h1><p th:if="${pair != null and pair.coach()}" th:text="${pair.name()}"></p></div>
-    <form class="line" th:if="${pair != null and me.coach()}" th:action="@{/denemeler}" method="get">
+    <form class="line exam-student-filter" th:if="${pair != null and me.coach()}" th:action="@{/denemeler}" method="get">
       <input type="hidden" name="type" th:value="${type}">
       <label>Öğrenci
         <select name="student">
@@ -20,7 +20,7 @@
   <p class="card exam-notice" th:if="${sid == null}">Deneme geçmişi için atanmış öğrenci bulunmuyor.</p>
   <th:block th:if="${sid != null}">
     <div class="line exam-actions">
-      <nav class="emir-tabs" aria-label="Deneme türü">
+      <nav class="exam-types" aria-label="Deneme türü">
         <a th:each="kind : ${T(com.ykskocluk.exam.ExamType).values()}" th:href="@{/denemeler(student=${sid},type=${kind})}"
            th:attr="aria-current=${type == kind ? 'page' : null}" th:text="${kind}"></a>
       </nav>

@@ -1,7 +1,8 @@
 <!doctype html>
 <html lang="tr" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/layout :: head(${page})}"></head>
-<body class="app">
+<body class="app responsive-app dashboard-app">
+<button th:replace="~{fragments/layout :: mobileMenu}"></button>
 <aside th:replace="~{fragments/layout :: sidebar}"></aside>
 <header th:replace="~{fragments/layout :: header}"></header>
 <main class="content">

@@ -2,9 +2,7 @@
 <html lang="tr" xmlns:th="http://www.thymeleaf.org">
 <body>
 <th:block th:fragment="shell">
-  <button type="button" class="exam-menu-toggle secondary" aria-controls="app-sidebar" aria-expanded="false">
-    Menü
-  </button>
+  <button th:replace="~{fragments/layout :: mobileMenu}"></button>
   <th:block th:replace="~{studyplan/parts :: shell}"></th:block>
   <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.8/css/bootstrap-utilities.min.css}">
   <link rel="stylesheet" th:href="@{/css/exams.css}">
