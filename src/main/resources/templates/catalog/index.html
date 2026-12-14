@@ -22,14 +22,23 @@
     </form>
   </section>
   <section class="card">
-    <h2>Dersler</h2>
+    <h2>Dersler <span class="badge" id="courseCount" aria-live="polite"></span></h2>
+    <form method="post" th:action="@{/katalog/konular}" data-confirm="Kayıtlı derslere eksik konular eklensin mi?">
+      <button class="secondary">Eksik Standart Konuları Ekle</button>
+    </form>
+    <div class="line" id="catalogBar" th:attr="data-current=${selected?.type()}">
+      <button class="light" data-kind="TYT">TYT</button><button class="light" data-kind="AYT">AYT</button>
+      <select aria-label="Alan"><option value="">Tüm alanlar</option><option>SAY</option><option>EA</option><option value="SOZ">SÖZ</option></select>
+      <input type="search" placeholder="Ders veya konu ara">
+    </div>
     <p th:if="${courses.empty}">Katalogda ders bulunmuyor.</p>
     <table th:unless="${courses.empty}" class="exam-table">
-      <thead><tr><th scope="col">Tür</th><th scope="col">Ders</th><th scope="col">Soru</th></tr></thead>
+      <thead><tr><th scope="col">Tür</th><th scope="col">Ders</th><th scope="col">Konu</th><th scope="col">Soru</th></tr></thead>
       <tbody>
-        <tr th:each="c : ${courses}">
+        <tr th:each="c : ${courses}" th:classappend="${selected!=null and selected.id()==c.id()} ? 'selected'" th:attr="data-kind=${c.type()},data-fields=${tracks.get(c.id())},data-topics=${names.get(c.id())}">
           <td th:text="${c.type()}"></td>
           <th scope="row"><a th:href="@{/katalog#ders(course=${c.id()})}" th:text="${c.name()}"></a></th>
+          <td th:text="${names.get(c.id()).size()}"></td>
           <td th:text="${c.questions()}"></td>
         </tr>
       </tbody>

@@ -36,3 +36,9 @@ WHERE s.DogruSayisi + s.YanlisSayisi + s.BosSayisi
     <> d.SoruSayisi
     OR dn.DenemeTuru <> d.SinavTuru;
 
+
+SELECT name,is_unique,is_disabled FROM sys.indexes WHERE object_id=OBJECT_ID('dbo.Bildirimler');
+IF OBJECT_ID(N'dbo.Bildirimler',N'U') IS NOT NULL
+    SELECT COUNT(*) AS BildirimSayisi FROM dbo.Bildirimler;
+ELSE PRINT N'Bildirimler için 05_bildirimler.sql bekleniyor.';
+GO

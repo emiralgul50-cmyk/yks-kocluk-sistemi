@@ -17,7 +17,10 @@ import com.ykskocluk.student.entity.Ogrenci;
 
 import java.util.List;
 
-@SpringBootTest
+@SpringBootTest(properties={"spring.datasource.url=jdbc:h2:mem:yks;MODE=MSSQLServer;DB_CLOSE_DELAY=-1",
+    "spring.datasource.driver-class-name=org.h2.Driver","spring.jpa.hibernate.ddl-auto=create"})
+@org.springframework.transaction.annotation.Transactional
+@org.springframework.test.context.jdbc.Sql("/repository.sql")
 public class RepositoryTest {
 
     @Autowired

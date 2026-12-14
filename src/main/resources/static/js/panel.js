@@ -18,7 +18,8 @@ document.querySelector('#search')?.addEventListener('input', event => {
     const query = normalize(event.target.value.trim());
     let count = 0;
     document.querySelectorAll('.roster tbody tr').forEach(row => {
-        row.hidden = !normalize(row.innerText || row.textContent).includes(query);
+        const track=document.querySelector('#track').value;
+        row.hidden = (track && track!==row.dataset.track) || !normalize(row.innerText || row.textContent).includes(query);
         if (!row.hidden) count++;
     });
     document.querySelector('#count').textContent = count;
@@ -35,7 +36,13 @@ if (data) {
         select.addEventListener('change', render);
     }
     function render() {
-        const rows = scores.filter(s => !select || String(s.OgrenciID) === select.value).slice(-5);
+        const selected = scores.filter(s => !select || String(s.OgrenciID) === select.value);
+        document.querySelector('#scoreCount').textContent=' · '+selected.length+' sonuç';
+        const rows=selected.slice(-5);
+        if(select){
+          const a=document.querySelector('#scoreCount').previousElementSibling;
+          const link=new URL(a.href);link.searchParams.set('student',select.value);a.href=link;
+        }
         const panel = document.querySelector('#chart');
         const values = rows.map(s => Number(s.Net));
         const low = Math.floor(Math.min(0, ...values) / 10) * 10;
@@ -84,3 +91,49 @@ if (data) {
     }
     render();
 }
+
+{
+ const bell=document.querySelector('#bell');
+ if(bell){
+  const box=bell.querySelector('#inbox');
+  const url=bell.dataset.url;
+  const node=(tag,text)=>{const elem=document.createElement(tag);elem.textContent=text;return elem};
+  function mark(id,label){
+    const btn=node('button',label);
+    btn.onclick=async()=>{
+      try{
+        const csrf=document.querySelector('form[action$="/logout"] input[name="_csrf"]');
+        const res=await fetch(url+'/'+id,{method:'POST',body:new URLSearchParams({_csrf:csrf.value})});
+        if(!res.ok||res.redirected)throw Error();
+        await load();
+      }catch{box.textContent='İşlem başarısız. Sayfayı yenileyin.'}
+    };
+    return btn;
+  }
+  async function load(){
+    try{
+     const data=await (await fetch(url,{cache:'no-store'})).json();
+     bell.querySelector('b').textContent=data.available?data.unread:'';
+     box.replaceChildren();
+     if(!data.items.length)box.textContent=data.available?'Bildirim yok.':'Bildirimler için veritabanı güncellemesi bekleniyor.';
+     if(data.unread)box.append(mark(0,'Tümünü okundu işaretle'));
+     for(const n of data.items){
+      const el=node('article',''),link=node('a',n.title);
+      el.classList.toggle('fresh',!n.read);
+      if(n.link.startsWith('/denemeler?'))link.textContent='Denemeyi incele';
+      if(n.link.startsWith('/tasks?')&&n.link.includes('&plan=')){
+        link.textContent='Programı incele';n.link=n.link.replace('/tasks?', '/study-plans?');
+      }
+      if(/^\/(tasks|study-plans|meetings|denemeler)\?/.test(n.link))link.href=url.slice(0,url.lastIndexOf('/'))+n.link;
+      el.append(node('strong',n.title),node('p',n.detail),link,node('br',''),node('small',n.date+' · '),n.read?node('span','Okundu'):mark(n.id,'Okundu işaretle'));
+      box.append(el);
+     }
+    }catch{box.textContent='Bildirimlere erişilemiyor.'}
+  }
+  bell.ontoggle=()=>{if(bell.open)load()};
+  load();setInterval(()=>{if(!document.hidden&&!bell.open)load()},60000);
+ }
+}
+
+document.querySelector('#track')?.addEventListener('change',()=>document.querySelector('#search').dispatchEvent(new Event('input')));
+document.querySelectorAll('.roster tbody tr').forEach(row=>row.onclick=e=>{if(!e.target.closest('a'))row.querySelector('a').click()});

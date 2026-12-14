@@ -219,5 +219,19 @@ CREATE TABLE dbo.DenemeSonuclari (
         CHECK (DogruSayisi >= 0 AND YanlisSayisi >= 0 AND BosSayisi >= 0)
 );
 
+CREATE TABLE dbo.Bildirimler (
+    BildirimID bigint IDENTITY PRIMARY KEY,
+    KullaniciID int NOT NULL REFERENCES dbo.Kullanicilar(KullaniciID),
+    Olay varchar(160) NOT NULL,
+    Baslik nvarchar(100) NOT NULL,
+    Detay nvarchar(300) NOT NULL,
+    Hedef varchar(160) NOT NULL,
+    Zaman datetime2 NOT NULL DEFAULT SYSDATETIME(),
+    Okundu bit NOT NULL DEFAULT 0,
+    CONSTRAINT CK_Bildirim_Hedef CHECK (Hedef LIKE '/tasks?%' OR Hedef LIKE '/meetings?%' OR Hedef LIKE '/denemeler?%'),
+    CONSTRAINT UQ_Bildirim_Olay UNIQUE(KullaniciID,Olay)
+);
+CREATE INDEX IX_Bildirim_Gelen ON dbo.Bildirimler(KullaniciID,Okundu,BildirimID DESC);
+
 COMMIT;
 GO

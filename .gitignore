@@ -42,3 +42,15 @@ application-local.properties
 # Operating system
 .DS_Store
 Thumbs.db
+# Local database and credentials
+*.bak
+*.mdf
+*.ldf
+.env.*
+!.env.example
+*.pfx
+*.p12
+/isolated-sql-login.xml
+# Personal delivery files
+/YKS_Final_*.pdf
+/YKS_Final_*_Raporu.md

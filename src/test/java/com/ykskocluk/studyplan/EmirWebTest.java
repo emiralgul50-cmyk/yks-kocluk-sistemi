@@ -32,6 +32,12 @@ class EmirWebTest {
         var catalog = mock(Catalog.class);
         var day = LocalDate.of(2026,12,7);
         when(access.choices()).thenReturn(List.of(new StudentAccess.Pair(3,2,4,5,"Ece",coach)));
+        if(coach){
+            when(access.choices()).thenReturn(List.of(new StudentAccess.Pair(3,2,4,5,"Ece",true),
+                    new StudentAccess.Pair(4,2,4,6,"Can",true)));
+            when(meetings.list(4)).thenReturn(List.of(new MeetingService.Meeting(17,"Sesli",
+                    day.atTime(16,0),day.atTime(17,0),null,"Planlandi","İkinci")));
+        }
         when(meetings.list(3)).thenReturn(List.of(new MeetingService.Meeting(1,"Sesli",
                 day.atTime(14,0),day.atTime(15,0),null,"Planlandi","Not")));
         when(messages.history(3)).thenReturn(List.of(new MessageService.Message(1,false,
@@ -58,6 +64,9 @@ class EmirWebTest {
                 .andExpect(content().string(containsString("Test Hesabı")))
                 .andExpect(content().string(containsString("aria-current=\"page\"")))
                 .andExpect(status().isOk()).andExpect(content().string(containsString("Sesli")));
+        var html=mvc.perform(get("/meetings")).andReturn().getResponse().getContentAsString();
+        org.junit.jupiter.api.Assertions.assertEquals(coach,html.contains("data-id=\"17\" data-student=\"4\""));
+        org.junit.jupiter.api.Assertions.assertEquals(coach,html.contains("id=\"meetingActions\""));
         mvc.perform(get("/messages")).andExpect(content().string(containsString("&lt;script&gt;")));
         mvc.perform(get("/study-plans")).andExpect(content().string(containsString("%100")));
         mvc.perform(get("/tasks")).andExpect(content().string(containsString(coach?"Düzenle":"Geri al")));

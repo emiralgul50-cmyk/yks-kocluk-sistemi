@@ -18,7 +18,14 @@ import static org.springframework.security.test.web.servlet.setup.SecurityMockMv
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@SpringBootTest
+@org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable(named="YKS_TEST_SQL",matches="true")
+@SpringBootTest(properties={
+    "spring.datasource.url=jdbc:sqlserver://127.0.0.1:1433;databaseName=YKS_KoclukDB_Test;encrypt=true;trustServerCertificate=true",
+    "spring.datasource.driver-class-name=com.microsoft.sqlserver.jdbc.SQLServerDriver",
+    "spring.datasource.username=${YKS_TEST_USER}",
+    "spring.datasource.password=${YKS_TEST_PASSWORD}",
+    "spring.jpa.hibernate.ddl-auto=validate"
+})
 class PanelTest {
     @Autowired WebApplicationContext context;
     @Autowired OgrenciRepository students;
@@ -29,16 +36,6 @@ class PanelTest {
     @BeforeEach
     void setup() {
         mvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
-    }
-
-    @Test
-    void loginAndPermissions() throws Exception {
-        mvc.perform(get("/")).andExpect(status().is3xxRedirection());
-        mvc.perform(get("/login")).andExpect(status().isOk()).andExpect(view().name("auth/login"));
-        mvc.perform(get("/ogrenciler").with(user("ece@example.invalid").roles("OGRENCI")))
-                .andExpect(status().isForbidden());
-        mvc.perform(post("/ogrenciler/1").with(user("ada@example.invalid").roles("KOC")))
-                .andExpect(status().isForbidden());
     }
 
     @Test

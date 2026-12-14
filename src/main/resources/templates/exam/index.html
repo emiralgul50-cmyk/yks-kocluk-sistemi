@@ -24,15 +24,22 @@
         <a th:each="kind : ${T(com.ykskocluk.exam.ExamType).values()}" th:href="@{/denemeler(student=${sid},type=${kind})}"
            th:attr="aria-current=${type == kind ? 'page' : null}" th:text="${kind}"></a>
       </nav>
-      <a class="primary" th:if="${me.coach()}" th:href="@{/denemeler/form(student=${sid},type=${type})}">Deneme ekle</a>
+      <a class="primary" th:href="@{/denemeler/form(student=${sid},type=${type})}">+ Deneme Sonucu Gir</a>
     </div>
     <p th:if="${message}" role="status" class="card exam-notice" th:text="${message}"></p>
+    <section class="exam-stats">
+      <div class="card">Deneme sayısı <b th:text="${history.size()}"></b></div>
+      <div class="card">Son net <b id="last-net">—</b></div>
+      <div class="card">En yüksek <b id="best-net">—</b></div>
+      <div class="card">Net değişimi <b id="diff-net">—</b></div>
+    </section>
+    <p th:if="${history.size()==1}">Gelişim analizi için en az iki deneme gerekir.</p>
     <p th:if="${history.empty}" class="card exam-notice" th:text="|${type} denemesi bulunmuyor.|"></p>
     <th:block th:unless="${history.empty}">
       <div class="exam-charts">
         <section class="card">
           <h2>Toplam net gelişimi</h2>
-          <div class="exam-chart"><canvas id="exam-net" role="img" aria-label="Tarihe göre toplam net"></canvas></div>
+          <div class="exam-chart"><canvas id="exam-net" th:attr="data-type=${type}" role="img" aria-label="Tarihe göre toplam net"></canvas></div>
         </section>
         <section class="card">
           <h2>Ders bazında net gelişimi</h2>
@@ -46,7 +53,7 @@
         <details th:each="entry : ${history}" class="exam-entry">
           <summary>
             <strong th:text="${entry.exam().name()}"></strong>
-            <span th:text="|${entry.exam().date()} · ${entry.exam().publisher()}|"></span>
+            <span th:text="|${#temporals.format(entry.exam().date(),'dd.MM.yyyy')} · ${entry.exam().publisher()}|"></span>
             <b th:text="${entry.scores().empty ? 'Sonuç bekleniyor' : #numbers.formatDecimal(entry.net(),1,2,'COMMA') + ' net'}"></b>
           </summary>
           <table th:unless="${entry.scores().empty}" class="exam-table">
@@ -59,9 +66,9 @@
               </tr>
             </tbody>
           </table>
-          <div th:if="${me.coach()}" class="line exam-record-actions gap-2">
+          <div class="line exam-record-actions gap-2">
             <a class="secondary" th:href="@{/denemeler/form(student=${sid},id=${entry.exam().id()})}">Düzenle</a>
-            <form th:action="@{/denemeler/sil}" method="post" data-confirm="Deneme ve ders sonuçları silinsin mi?">
+            <form th:if="${me.coach()}" th:action="@{/denemeler/sil}" method="post" data-confirm="Deneme ve ders sonuçları silinsin mi?">
               <input type="hidden" name="student" th:value="${sid}">
               <input type="hidden" name="id" th:value="${entry.exam().id()}">
               <button class="secondary" type="submit">Sil</button>

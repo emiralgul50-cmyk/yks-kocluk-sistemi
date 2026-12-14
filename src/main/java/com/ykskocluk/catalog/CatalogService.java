@@ -40,7 +40,8 @@ public class CatalogService implements Catalog {
             SELECT k.KonuID,d.DersID,d.SinavTuru+' '+d.DersAdi,k.KonuAdi
             FROM dbo.Konular k JOIN dbo.Dersler d ON d.DersID=k.DersID
             ORDER BY d.SinavTuru,d.DersAdi,k.KonuAdi
-            """, (r,i) -> new Topic(r.getInt(1),r.getInt(2),r.getString(3),r.getString(4)));
+            """, (r,i) -> new Topic(r.getInt(1),r.getInt(2),r.getString(3),r.getString(4))).stream()
+                .sorted(java.util.Comparator.comparingInt(x->StandardTopics.rank(x.subject(),x.name()))).toList();
     }
 
     @Override
@@ -85,8 +86,22 @@ public class CatalogService implements Catalog {
         changed(db.update("UPDATE dbo.Dersler SET SoruSayisi=? WHERE DersID=?", questions, id));
     }
 
+    public int addTopics() {
+        int added=0;
+        requireCoach();
+        for(var c:courses()) for(String topic:StandardTopics.of(c.type+" "+c.name)) {
+            added+=db.update("""
+                INSERT dbo.Konular(DersID,KonuAdi)
+                SELECT ?,? WHERE NOT EXISTS(SELECT 1 FROM dbo.Konular WITH(UPDLOCK,HOLDLOCK)
+                    WHERE DersID=? AND LTRIM(RTRIM(KonuAdi)) COLLATE Turkish_100_CI_AS=?)
+                """,c.id,topic,c.id,topic);
+        }
+        return added;
+    }
+
     public void deleteCourse(int id) {
         requireCoach();
+        check(db.queryForObject("SELECT (SELECT COUNT(*) FROM dbo.Konular WHERE DersID=?)+(SELECT COUNT(*) FROM dbo.DenemeSonuclari WHERE DersID=?)",Integer.class,id,id)==0,"Ders kullanımda.");
         changed(db.update("DELETE FROM dbo.Dersler WHERE DersID=?", id));
     }
 
@@ -104,6 +119,7 @@ public class CatalogService implements Catalog {
 
     public void deleteTopic(int course, int id) {
         requireCoach();
+        check(db.queryForObject("SELECT COUNT(*) FROM dbo.Gorevler WHERE KonuID=?",Integer.class,id)==0,"Konu görevlerde kullanılıyor.");
         changed(db.update("DELETE FROM dbo.Konular WHERE KonuID=? AND DersID=?", id, course));
     }
 }

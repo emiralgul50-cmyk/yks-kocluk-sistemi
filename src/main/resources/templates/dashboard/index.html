@@ -6,6 +6,11 @@
 <aside th:replace="~{fragments/layout :: sidebar}"></aside>
 <header th:replace="~{fragments/layout :: header}"></header>
 <main class="content">
+  <nav class="quick">
+    <a th:unless="${me.coach()}" th:href="@{/denemeler/form(student=${me.profileId()})}">+ Deneme Sonucu Gir</a>
+    <a th:href="@{/denemeler}">Denemeler</a><a th:href="@{/meetings}">Görüşmeler</a>
+    <a th:href="@{/study-plans}">Çalışma Programı</a><a th:href="@{/tasks}">Görev Takibi</a>
+  </nav>
 
   <section class="intro">
     <div><h1 th:text="|Merhaba ${me.name()},|"></h1>
@@ -24,7 +29,7 @@
     <a th:if="${me.coach()}" class="card stat" th:href="@{/ogrenciler}"><i><svg th:replace="~{fragments/layout :: icon('users')}"></svg></i>
       <div>Toplam öğrenci<strong th:text="${students.size()}"></strong></div></a>
     <div th:unless="${me.coach()}" class="card stat"><i><svg th:replace="~{fragments/layout :: icon('target')}"></svg></i>
-      <div>Hedef sıralama<strong th:text="${students[0].HedefSiralama}"></strong></div></div>
+      <div>Hedef sıralama<strong th:text="${#numbers.formatInteger(students[0].HedefSiralama,1,'POINT')}" ></strong></div></div>
     <div class="card stat"><i><svg th:replace="~{fragments/layout :: icon('calendar')}"></svg></i><div>Haftalık görüşme<strong th:text="${meetingCount}"></strong></div></div>
     <div class="card stat"><i><svg th:replace="~{fragments/layout :: icon('check')}"></svg></i><div>Tamamlanan görev<strong th:text="|${completed} / ${tasks.size()}|"></strong></div></div>
     <div class="card stat" title="Son iki aynı tür sınavın net farkı. Koç için en az iki sonucu bulunan öğrencilerin ortalaması.">
@@ -73,7 +78,7 @@
           th:href="@{/(hafta=${week},tur=${x})}+'#denemeler'"></a></span>
       </h2>
       <p><a th:href="@{/denemeler(type=${type})}">Deneme geçmişi</a>
-        <span th:text="| · ${scores.size()} sonuç|"></span></p>
+        <span id="scoreCount" aria-live="polite"> · 0 sonuç</span></p>
       <div class="empty" th:if="${scores.empty}"><svg th:replace="~{fragments/layout :: icon('chart')}"></svg><span th:text="|${type} sonucu bulunmuyor.|"></span></div>
       <div th:unless="${scores.empty}">
         <div class="chartbar">

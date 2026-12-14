@@ -5,7 +5,7 @@
 <th:block th:replace="~{exam/layout :: shell}"></th:block>
 <main class="content emir exams" th:with="exam=${editor.exam()}">
   <section class="intro">
-    <div><h1 th:text="${examId == null ? 'Deneme ekle' : 'Denemeyi düzenle'}"></h1><p th:text="${pair.name()}"></p></div>
+    <div><h1 th:text="${examId == null ? 'Deneme ekle' : 'Denemeyi düzenle'}"></h1><p th:text="|Öğrenci · ${me.coach() ? pair.name() : me.fullName()}|" ></p></div>
     <a class="secondary" th:href="@{/denemeler(student=${sid},type=${exam.type()})}">Deneme geçmişi</a>
   </section>
   <nav class="exam-types line exam-actions" aria-label="Deneme türü">
@@ -14,7 +14,7 @@
        th:attr="aria-current=${exam.type() == kind ? 'page' : null}" th:text="${kind}"></a>
   </nav>
   <p th:if="${editor.courses().empty and editor.archived().empty}" class="card exam-notice">Bu sınav türü ve öğrenci alanı için uygun ders yok.
-    <a th:href="@{/katalog}">Ders kataloğuna git</a>
+    <a th:if="${me.coach()}" th:href="@{/katalog}">Ders kataloğuna git</a>
   </p>
   <form th:if="${!editor.courses().empty or !editor.archived().empty}" class="card" th:action="@{/denemeler/kaydet}" method="post" id="exam-form">
     <h2 th:text="|${exam.type()} deneme bilgileri|"></h2>
@@ -27,7 +27,7 @@
       <label>Sınav tarihi <input name="date" type="date" min="0001-01-01" max="9999-12-31" required th:value="${exam.date()}"></label>
     </div>
     <h2>Ders sonuçları</h2>
-    <p th:unless="${editor.courses().empty}">Eklemek istediğiniz derslerde üç alanı da doldurun. Toplam, dersin soru sayısına eşit olmalı.</p>
+    <p th:unless="${editor.courses().empty}">Eklemek istediğiniz derslerde doğru ve yanlış sayısını girin. Boş sayısı otomatik hesaplanır.</p>
     <div th:unless="${editor.archived().empty}">
       <p>Öğrencinin önceki alanından korunan sonuçlar</p>
       <ul><li th:each="score : ${editor.archived()}" th:text="|${score.subject()} · ${#numbers.formatDecimal(score.net(),1,2,'COMMA')} net|"></li></ul>
@@ -40,11 +40,11 @@
             th:name="|results[${stat.index}].correct|" th:value="${result?.correct()}"></label>
         <label>Yanlış <input type="number" min="0" th:max="${course.questions()}"
             th:name="|results[${stat.index}].wrong|" th:value="${result?.wrong()}"></label>
-        <label>Boş <input type="number" min="0" th:max="${course.questions()}"
+        <label>Boş <input readonly type="number" min="0" th:max="${course.questions()}"
             th:name="|results[${stat.index}].blank|" th:value="${result?.blank()}"></label>
       </div>
-    </fieldset>
-    <button class="primary" type="submit">Denemeyi kaydet</button>
+    <output>Net —</output></fieldset>
+    <strong id="exam-total"></strong> <button class="primary" type="submit">Denemeyi kaydet</button>
   </form>
 </main>
 </body>

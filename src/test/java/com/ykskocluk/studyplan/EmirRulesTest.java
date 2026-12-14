@@ -11,6 +11,13 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 class EmirRulesTest {
+    @Test void bulkDeleteRequiresOwnerAndCoach(){
+        student();
+        assertThrows(ResponseStatusException.class,()->tasks.removeSelected(1,java.util.List.of(8)));
+        assertThrows(ResponseStatusException.class,()->tasks.removeSelected(2,java.util.List.of(8)));
+        verifyNoInteractions(db);
+    }
+
     @Test void noAuthentication() {
         rejects(() -> new SecurityEmail().current());
     }
@@ -31,10 +38,11 @@ class EmirRulesTest {
     final JdbcTemplate db = mock(JdbcTemplate.class);
     final StudentAccess access = mock(StudentAccess.class);
     final Catalog catalog = mock(Catalog.class);
-    final MeetingService meetings = new MeetingService(db,access);
+    final com.ykskocluk.notice.NoticeService notices=mock(com.ykskocluk.notice.NoticeService.class);
+    final MeetingService meetings = new MeetingService(db,access,notices);
     final MessageService messages = new MessageService(db,access);
     final PlanService plans = new PlanService(db,access);
-    final TaskService tasks = new TaskService(db,access,catalog);
+    final TaskService tasks = new TaskService(db,access,catalog,notices);
     final LocalDate day = LocalDate.of(2026,12,7);
     final LocalDateTime start = day.atTime(9,0);
 

@@ -22,9 +22,14 @@ import org.springframework.web.server.ResponseStatusException;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.when;
 
-@SpringBootTest
-@ActiveProfiles("local")
-@EnabledIfEnvironmentVariable(named = "YKS_DB_PASSWORD", matches = ".+")
+@org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable(named="YKS_TEST_SQL",matches="true")
+@SpringBootTest(properties={
+    "spring.datasource.url=jdbc:sqlserver://127.0.0.1:1433;databaseName=YKS_KoclukDB_Test;encrypt=true;trustServerCertificate=true",
+    "spring.datasource.driver-class-name=com.microsoft.sqlserver.jdbc.SQLServerDriver",
+    "spring.datasource.username=${YKS_TEST_USER}",
+    "spring.datasource.password=${YKS_TEST_PASSWORD}",
+    "spring.jpa.hibernate.ddl-auto=validate"
+})
 @Transactional
 class ExamSqlTest {
     private static final String ECE = "ece@example.invalid";
@@ -45,7 +50,8 @@ class ExamSqlTest {
                 .map(entry -> entry.net().toPlainString()).toList());
         assertEquals("24.50", exams.history(student, ExamType.AYT).getFirst().net().toPlainString());
         assertStatus(HttpStatus.FORBIDDEN, () -> exams.history(student(CAN), ExamType.TYT));
-        assertStatus(HttpStatus.FORBIDDEN, () -> exams.editor(student, null, ExamType.TYT));
+        assertFalse(exams.editor(student, null, ExamType.TYT).courses().isEmpty());
+        assertStatus(HttpStatus.FORBIDDEN, () -> exams.editor(student(CAN), null, ExamType.TYT));
     }
 
     @Test
