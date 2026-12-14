@@ -1,0 +1,43 @@
+.exam-menu-toggle { display: none; }
+.exams .card { margin-bottom: 16px; }
+.exams .exam-notice { padding: 16px 22px; }
+.exam-actions { margin-block: 12px; justify-content: space-between; }
+.exams .line { flex-wrap: wrap; }
+.exams label { display: grid; gap: 4px; }
+.exams input, .exams select { min-width: 0; max-width: 100%; }
+.exam-fields, .exam-charts { display: grid; gap: 14px; }
+.exam-fields { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.exam-charts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.exam-chart { height: 250px; margin-block: 10px; }
+.exam-score { min-width: 0; border: 1px solid var(--border); border-radius: 10px; margin: 12px 0; padding: 10px; }
+.exam-score legend { padding-inline: 6px; font-weight: 600; }
+.exam-entry { padding-block: 12px; border-bottom: 1px solid var(--border); }
+.exam-entry:last-child { border-bottom: 0; }
+.exam-entry summary { cursor: pointer; overflow-wrap: anywhere; }
+.exam-entry summary span { margin-inline: 8px; }
+.exam-record-actions { margin-block: 10px; }
+.exam-table { width: 100%; border-collapse: collapse; margin-block: 12px; }
+.exam-table td, .exam-table th { text-align: left; padding: 8px 5px; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+.exam-topic { padding-block: 6px; border-top: 1px solid var(--border); }
+.exam-actions nav a[aria-current="page"], .exam-actions > a[aria-current="page"] {
+    background: var(--green-800);
+    color: white;
+}
+.exam-actions nav a, .exam-actions > a[aria-current="page"], .exam-actions > a:not(.primary) {
+    padding: 7px 12px;
+    border-radius: 8px;
+}
+.emir .exam-actions .primary, .emir .exam-actions a[aria-current="page"] { color: white; }
+@media (max-width: 800px) {
+    .exam-app { padding-left: 0; --content-padding: 14px; }
+    .exam-app .exam-menu-toggle { display: inline-flex; margin: 8px 14px; }
+    .exam-app .sidebar { position: static; display: none; width: auto; max-height: 65vh; }
+    .exam-app.exam-menu-open .sidebar { display: flex; }
+    .exam-app .top { height: auto; min-height: 64px; padding-block: 8px; }
+    .exam-app .who { padding-left: 12px; }
+    .exams .intro { flex-wrap: wrap; }
+    .exam-charts, .exam-fields { grid-template-columns: 1fr; }
+    .exam-score .exam-fields { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .exam-chart { height: 210px; }
+    .exam-entry summary span, .exam-entry summary b { display: block; margin-inline: 0; }
+}

@@ -71,6 +71,8 @@
         <span class="tabs"><a th:each="x : ${#strings.arraySplit('TYT,AYT', ',')}" th:text="${x}" th:classappend="${type == x ? 'selected' : ''}"
           th:href="@{/(hafta=${week},tur=${x})}+'#denemeler'"></a></span>
       </h2>
+      <p><a th:href="@{/denemeler(type=${type})}">Deneme geçmişi</a>
+        <span th:text="| · ${scores.size()} sonuç|"></span></p>
       <div class="empty" th:if="${scores.empty}"><svg th:replace="~{fragments/layout :: icon('chart')}"></svg><span th:text="|${type} sonucu bulunmuyor.|"></span></div>
       <div th:unless="${scores.empty}">
         <div class="chartbar">

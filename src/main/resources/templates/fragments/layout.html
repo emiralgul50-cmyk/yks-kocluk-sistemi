@@ -10,13 +10,17 @@
 </head>
 <body>
 <svg th:fragment="icon(key)" class="icon" aria-hidden="true"><use th:href="|@{/images/icons.svg}#${key}|"></use></svg>
-<aside th:fragment="sidebar" class="sidebar">
+<aside th:fragment="sidebar" id="app-sidebar" class="sidebar">
   <a class="brand" th:href="@{/}"><img th:src="@{/images/logo.svg}" alt="">YKS<br>Koçluk Sistemi</a>
   <nav aria-label="Ana menü">
     <a th:href="@{/}" th:attr="aria-current=${page == 'Ana Panel' ? 'page' : null}">
       <svg th:replace="~{fragments/layout :: icon('home')}"></svg>Ana Panel</a>
     <a th:if="${me.coach()}" th:href="@{/ogrenciler}" th:attr="aria-current=${page == 'Öğrenciler' ? 'page' : null}">
       <svg th:replace="~{fragments/layout :: icon('users')}"></svg>Öğrenciler</a>
+    <a th:href="@{/denemeler}" th:attr="aria-current=${page == 'Denemeler' ? 'page' : null}">
+      <svg th:replace="~{fragments/layout :: icon('chart')}"></svg>Denemeler</a>
+    <a th:if="${me.coach()}" th:href="@{/katalog}" th:attr="aria-current=${page == 'Ders ve Konu Kataloğu' ? 'page' : null}">
+      <svg th:replace="~{fragments/layout :: icon('tasks')}"></svg>Ders ve Konu Kataloğu</a>
       <a th:href="@{/meetings}"
          th:attr="aria-current=${page == 'Görüşmeler' ? 'page' : null}">
           <svg th:replace="~{fragments/layout :: icon('video')}"></svg>

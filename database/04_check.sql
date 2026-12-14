@@ -6,6 +6,10 @@ SELECT t.name AS Tablo, SUM(p.rows) AS Kayit
 FROM sys.tables t JOIN sys.partitions p ON p.object_id=t.object_id
 WHERE p.index_id IN (0,1) GROUP BY t.name ORDER BY t.name;
 
+SELECT SUM(p.rows) AS ToplamKayit
+FROM sys.tables t JOIN sys.partitions p ON p.object_id=t.object_id
+WHERE t.is_ms_shipped=0 AND p.index_id IN (0,1);
+
 SELECT u.Ad, u.Soyad, d.DenemeAdi, d.SinavTarihi,
        CAST(SUM(s.DogruSayisi-s.YanlisSayisi/4.0) AS DECIMAL(7,2)) AS Net
 FROM dbo.Denemeler d
