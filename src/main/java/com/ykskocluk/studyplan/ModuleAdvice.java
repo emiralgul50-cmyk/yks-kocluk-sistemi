@@ -10,7 +10,7 @@ import org.springframework.web.server.ResponseStatusException;
 import jakarta.servlet.http.HttpServletResponse;
 
 @ControllerAdvice(basePackages = {"com.ykskocluk.meeting","com.ykskocluk.message",
-        "com.ykskocluk.studyplan","com.ykskocluk.task"})
+        "com.ykskocluk.studyplan","com.ykskocluk.task","com.ykskocluk.exam","com.ykskocluk.catalog"})
 public class ModuleAdvice {
     private final StudentAccess access;
 
@@ -31,6 +31,8 @@ public class ModuleAdvice {
             case "messages" -> "Mesajlaşma";
             case "study-plans" -> "Çalışma Programı";
             case "tasks" -> "Görev Takibi";
+            case "denemeler" -> "Denemeler";
+            case "katalog" -> "Ders ve Konu Kataloğu";
             default -> "Panel";
         });
         var choices = access.choices();

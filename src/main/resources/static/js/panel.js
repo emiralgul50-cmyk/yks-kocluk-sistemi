@@ -1,3 +1,9 @@
+const menuToggle = document.querySelector('.mobile-menu-toggle');
+menuToggle?.addEventListener('click', () => {
+    const open = document.body.classList.toggle('mobile-menu-open');
+    menuToggle.setAttribute('aria-expanded', String(open));
+});
+
 const reveal = document.querySelector('#reveal');
 reveal?.addEventListener('click', () => {
     const field = document.querySelector('#password');

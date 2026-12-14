@@ -13,10 +13,12 @@ Her geliştirici kendi SQL Server örneğinde bir kez kurar. Mevcut YKS_KoclukDB
     python prepare_sample.py
 
 5. Üç yerel parolayı güvenli bir yere kaydedin. 03_sample_data.sql şablondur. SSMS SQLCMD modunda çalıştıracağınız dosya, üretilen 03_local.sql dosyasıdır. Bu dosyayı ve parolaları paylaşmayın. Yardımcı program mevcut dosyanın üzerine yazmaz.
-6. 04_check.sql dosyasını çalıştırın. Bu sorgu salt okunurdur. 12 tablo, 15 güvenilir yabancı anahtar ve 10 etkin tetikleyici beklenir. PlanDisiGorevSayisi ve HataliSonucSayisi değerleri sıfır olmalıdır. Örnek veride Ece'nin iki TYT neti 59,50 ve 68,50, AYT matematik neti 24,50 olur.
+6. 04_check.sql dosyasını çalıştırın. Bu sorgu salt okunurdur. 12 tablo, 15 güvenilir yabancı anahtar ve 10 etkin tetikleyici beklenir. PlanDisiGorevSayisi ve HataliSonucSayisi değerleri sıfır olmalıdır. Başlangıç verisinde toplam 32 kayıt bulunur. Ece'nin iki TYT neti 59,50 ve 68,50, AYT matematik neti 24,50 olur.
 
 ## Uygulama ile bağlantı
 
 Ara Rapor 2 son sürümündeki şema temel alındı. GorusmeAktarim yalnızca TRUNCATE örneğiydi. HazirlikNotu doğrudan Gorusmeler içinde tanımlandı. Rehber için eklenen Dersler.SoruSayisi pozitif olmalıdır. İki tetikleyici, sonuç veya ders değiştiğinde doğru, yanlış ve boş toplamını da denetler.
 
 Örnekler Kasım 2026 tarihlidir. Katalogda dört TYT testi ve AYT matematik bulunur. Hesaplar uygulama içindir. SQL Server oturumu için kullanılmaz. Spring Boot tarafında şemayı korumak için spring.jpa.hibernate.ddl-auto=none kullanın.
+
+Başlangıç verisini doğruladıktan sonra koç olarak **Ders ve Konu Kataloğu** ekranından **Eksik standart dersleri ekle** düğmesiyle SAY, EA ve SOZ için tüm AYT derslerini ekleyebilirsiniz. Bu işlem mevcut dersleri güncellemez ve yeni eklenen dersler toplam kayıt sayısını artırır.

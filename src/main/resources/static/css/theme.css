@@ -141,6 +141,7 @@ input:focus,select:focus{outline:0;border-color:var(--green-700);box-shadow:0 0 
 .sidebar [aria-current]{background:#c5e5d035;box-shadow:0 2px 8px #26382e18}
 .sidebar nav a:hover,.exit:hover{background:#ffffff26}
 .sidebar form{margin-top:auto}
+.mobile-menu-toggle{display:none}
 .exit{background:#2d624d88}
 .top,.who,.row,.weeks,.pager,.intro,.chartbar,.back,.search{display:flex;align-items:center;gap:12px}
 .top,.intro,.chartbar{justify-content:space-between}
@@ -247,4 +248,26 @@ td small{margin-top:4px}
  .panels{grid-template-columns:100%}
  .chart svg{max-width:640px}
  .roster table{font-size:13px}
+}
+@media(max-width:800px){
+ .responsive-app{padding-left:0;--content-padding:14px}
+ .responsive-app .mobile-menu-toggle{
+  display:inline-flex;align-items:center;min-height:44px;margin:8px 14px;padding:0 16px;
+  border:1px solid var(--border);border-radius:var(--radius-button);background:var(--surface);
+  color:var(--green-900);font-weight:600
+ }
+ .responsive-app .mobile-menu-toggle:hover{background:var(--green-100)}
+ .responsive-app .sidebar{position:static;display:none;width:auto;max-height:65vh}
+ .responsive-app.mobile-menu-open .sidebar{display:flex}
+ .responsive-app .top{height:auto;min-height:64px;padding-block:8px}
+ .responsive-app .who{padding-left:12px}
+}
+@media(max-width:480px){
+ .dashboard-app .chart{flex-direction:column;align-items:stretch;margin-block:8px}
+ .dashboard-app .chart svg{max-height:none}
+ .dashboard-app .latest{width:100%;padding:12px}
+ .dashboard-app .stat{padding:12px;overflow-wrap:anywhere}
+ .dashboard-app .stat i{width:30px;height:30px}
+ .dashboard-app .stat .icon{width:20px;height:20px}
+ .dashboard-app .row{flex-wrap:wrap}
 }

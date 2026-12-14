@@ -63,7 +63,7 @@ class PanelData {
         var scores = db.queryForList("""
                 SELECT d.OgrenciID, u.Ad+' '+u.Soyad AS Ad, d.DenemeAdi,
                        FORMAT(d.SinavTarihi,'dd MMM yy','tr-TR') AS Gun,
-                       CAST(SUM(s.DogruSayisi-s.YanlisSayisi/4.0) AS decimal(8,2)) AS Net
+                       CAST(SUM(s.DogruSayisi-s.YanlisSayisi/4.0) AS decimal(15,2)) AS Net
                 FROM dbo.Denemeler d JOIN dbo.Ogrenciler o ON d.OgrenciID=o.OgrenciID
                 JOIN dbo.Kullanicilar u ON u.KullaniciID=o.KullaniciID
                 JOIN dbo.DenemeSonuclari s ON s.DenemeID=d.DenemeID

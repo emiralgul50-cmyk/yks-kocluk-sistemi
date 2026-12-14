@@ -1,0 +1,53 @@
+.exams .card { margin-bottom: 16px; }
+.exams .exam-notice { padding: 16px 22px; }
+.exam-actions { margin-block: 12px; justify-content: space-between; }
+.exams .line { flex-wrap: wrap; }
+.exams form.line { align-items: flex-end; }
+.exams label { display: grid; gap: 6px; }
+.exams label :is(input, select) { margin-top: 0; }
+.exams input, .exams select { min-width: 0; max-width: 100%; }
+.exams :is(.primary, .secondary) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 46px;
+    text-align: center;
+}
+.emir.exams .primary { color: white; }
+.exams .secondary {
+    padding: 0 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-button);
+    background: var(--surface);
+    color: var(--green-900);
+    font-weight: 600;
+}
+.exams .secondary:hover { background: var(--green-100); }
+.exam-fields, .exam-charts { display: grid; gap: 14px; }
+.exam-fields { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.exam-charts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.exam-chart { height: 250px; margin-block: 10px; }
+.exam-score { min-width: 0; border: 1px solid var(--border); border-radius: 10px; margin: 12px 0; padding: 10px; }
+.exam-score legend { padding-inline: 6px; font-weight: 600; }
+.exam-entry { padding-block: 12px; border-bottom: 1px solid var(--border); }
+.exam-entry:last-child { border-bottom: 0; }
+.exam-entry summary { cursor: pointer; overflow-wrap: anywhere; }
+.exam-entry summary span { margin-inline: 8px; }
+.exam-record-actions { margin-block: 10px; }
+.exam-table { width: 100%; border-collapse: collapse; margin-block: 12px; }
+.exam-table td, .exam-table th { text-align: left; padding: 8px 5px; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+.exam-topic { padding-block: 6px; border-top: 1px solid var(--border); }
+.exams .exam-types { display: flex; gap: 4px; justify-content: flex-start; }
+.exams .exam-types a { padding: 7px 12px; border-radius: 8px; }
+.exams .exam-types a[aria-current="page"] {
+    background: var(--green-800);
+    color: white;
+}
+@media (max-width: 800px) {
+    .exams .exam-student-filter { width: 100%; }
+    .exam-student-filter label { flex: 1 1 140px; }
+    .exam-charts, .exam-fields { grid-template-columns: 1fr; }
+    .exam-score .exam-fields { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .exam-chart { height: 210px; }
+    .exam-entry summary span, .exam-entry summary b { display: block; margin-inline: 0; }
+}

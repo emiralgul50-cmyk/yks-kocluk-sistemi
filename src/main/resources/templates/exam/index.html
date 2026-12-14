@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Denemeler')}"></head>
+<body class="app responsive-app">
+<script defer th:src="@{/webjars/chart.js/4.5.1/dist/chart.umd.min.js}"></script>
+<th:block th:replace="~{exam/layout :: shell}"></th:block>
+<main class="content emir exams">
+  <section class="intro">
+    <div><h1>Denemeler</h1><p th:if="${pair != null and pair.coach()}" th:text="${pair.name()}"></p></div>
+    <form class="line exam-student-filter" th:if="${pair != null and me.coach()}" th:action="@{/denemeler}" method="get">
+      <input type="hidden" name="type" th:value="${type}">
+      <label>Öğrenci
+        <select name="student">
+          <option th:each="p : ${choices}" th:value="${p.student()}" th:selected="${sid == p.student()}" th:text="${p.name()}"></option>
+        </select>
+      </label>
+      <button class="primary">Göster</button>
+    </form>
+  </section>
+  <p class="card exam-notice" th:if="${sid == null}">Deneme geçmişi için atanmış öğrenci bulunmuyor.</p>
+  <th:block th:if="${sid != null}">
+    <div class="line exam-actions">
+      <nav class="exam-types" aria-label="Deneme türü">
+        <a th:each="kind : ${T(com.ykskocluk.exam.ExamType).values()}" th:href="@{/denemeler(student=${sid},type=${kind})}"
+           th:attr="aria-current=${type == kind ? 'page' : null}" th:text="${kind}"></a>
+      </nav>
+      <a class="primary" th:if="${me.coach()}" th:href="@{/denemeler/form(student=${sid},type=${type})}">Deneme ekle</a>
+    </div>
+    <p th:if="${message}" role="status" class="card exam-notice" th:text="${message}"></p>
+    <p th:if="${history.empty}" class="card exam-notice" th:text="|${type} denemesi bulunmuyor.|"></p>
+    <th:block th:unless="${history.empty}">
+      <div class="exam-charts">
+        <section class="card">
+          <h2>Toplam net gelişimi</h2>
+          <div class="exam-chart"><canvas id="exam-net" role="img" aria-label="Tarihe göre toplam net"></canvas></div>
+        </section>
+        <section class="card">
+          <h2>Ders bazında net gelişimi</h2>
+          <label>Ders <select id="exam-subject"></select></label>
+          <div class="exam-chart"><canvas id="exam-course-net" role="img" aria-label="Seçili dersin tarihe göre neti"></canvas></div>
+        </section>
+      </div>
+      <script type="application/json" id="exam-data" th:inline="javascript">[[${chartData}]]</script>
+      <section class="card exam-history">
+        <h2 th:text="|${type} deneme geçmişi (${history.size()})|"></h2>
+        <details th:each="entry : ${history}" class="exam-entry">
+          <summary>
+            <strong th:text="${entry.exam().name()}"></strong>
+            <span th:text="|${entry.exam().date()} · ${entry.exam().publisher()}|"></span>
+            <b th:text="${entry.scores().empty ? 'Sonuç bekleniyor' : #numbers.formatDecimal(entry.net(),1,2,'COMMA') + ' net'}"></b>
+          </summary>
+          <table th:unless="${entry.scores().empty}" class="exam-table">
+            <thead><tr><th scope="col">Ders</th><th scope="col">Doğru</th><th scope="col">Yanlış</th><th scope="col">Boş</th><th scope="col">Net</th></tr></thead>
+            <tbody>
+              <tr th:each="s : ${entry.scores()}">
+                <th scope="row" th:text="${s.subject()}"></th>
+                <td th:text="${s.result().correct()}"></td><td th:text="${s.result().wrong()}"></td>
+                <td th:text="${s.result().blank()}"></td><td th:text="${#numbers.formatDecimal(s.net(),1,2,'COMMA')}"></td>
+              </tr>
+            </tbody>
+          </table>
+          <div th:if="${me.coach()}" class="line exam-record-actions gap-2">
+            <a class="secondary" th:href="@{/denemeler/form(student=${sid},id=${entry.exam().id()})}">Düzenle</a>
+            <form th:action="@{/denemeler/sil}" method="post" data-confirm="Deneme ve ders sonuçları silinsin mi?">
+              <input type="hidden" name="student" th:value="${sid}">
+              <input type="hidden" name="id" th:value="${entry.exam().id()}">
+              <button class="secondary" type="submit">Sil</button>
+            </form>
+          </div>
+        </details>
+      </section>
+    </th:block>
+  </th:block>
+</main>
+</body>
+</html>

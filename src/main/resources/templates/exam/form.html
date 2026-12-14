@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Deneme kaydı')}"></head>
+<body class="app responsive-app">
+<th:block th:replace="~{exam/layout :: shell}"></th:block>
+<main class="content emir exams" th:with="exam=${editor.exam()}">
+  <section class="intro">
+    <div><h1 th:text="${examId == null ? 'Deneme ekle' : 'Denemeyi düzenle'}"></h1><p th:text="${pair.name()}"></p></div>
+    <a class="secondary" th:href="@{/denemeler(student=${sid},type=${exam.type()})}">Deneme geçmişi</a>
+  </section>
+  <nav class="exam-types line exam-actions" aria-label="Deneme türü">
+    <a th:each="kind : ${T(com.ykskocluk.exam.ExamType).values()}"
+       th:href="@{/denemeler/form(student=${sid},id=${examId},type=${kind})}"
+       th:attr="aria-current=${exam.type() == kind ? 'page' : null}" th:text="${kind}"></a>
+  </nav>
+  <p th:if="${editor.courses().empty and editor.archived().empty}" class="card exam-notice">Bu sınav türü ve öğrenci alanı için uygun ders yok.
+    <a th:href="@{/katalog}">Ders kataloğuna git</a>
+  </p>
+  <form th:if="${!editor.courses().empty or !editor.archived().empty}" class="card" th:action="@{/denemeler/kaydet}" method="post" id="exam-form">
+    <h2 th:text="|${exam.type()} deneme bilgileri|"></h2>
+    <input type="hidden" name="student" th:value="${sid}">
+    <input th:if="${examId != null}" type="hidden" name="id" th:value="${examId}">
+    <input type="hidden" name="type" th:value="${exam.type()}">
+    <div class="exam-fields">
+      <label>Deneme adı <input name="name" required maxlength="100" th:value="${exam.name()}"></label>
+      <label>Yayınevi <input name="publisher" required maxlength="100" th:value="${exam.publisher()}"></label>
+      <label>Sınav tarihi <input name="date" type="date" min="0001-01-01" max="9999-12-31" required th:value="${exam.date()}"></label>
+    </div>
+    <h2>Ders sonuçları</h2>
+    <p th:unless="${editor.courses().empty}">Eklemek istediğiniz derslerde üç alanı da doldurun. Toplam, dersin soru sayısına eşit olmalı.</p>
+    <div th:unless="${editor.archived().empty}">
+      <p>Öğrencinin önceki alanından korunan sonuçlar</p>
+      <ul><li th:each="score : ${editor.archived()}" th:text="|${score.subject()} · ${#numbers.formatDecimal(score.net(),1,2,'COMMA')} net|"></li></ul>
+    </div>
+    <fieldset th:each="course, stat : ${editor.courses()}" class="exam-score" th:with="result=${editor.results().get(course.id())}">
+      <legend th:text="|${course.name()} · ${course.questions()} soru|"></legend>
+      <input type="hidden" th:name="|results[${stat.index}].course|" th:value="${course.id()}">
+      <div class="exam-fields">
+        <label>Doğru <input type="number" min="0" th:max="${course.questions()}"
+            th:name="|results[${stat.index}].correct|" th:value="${result?.correct()}"></label>
+        <label>Yanlış <input type="number" min="0" th:max="${course.questions()}"
+            th:name="|results[${stat.index}].wrong|" th:value="${result?.wrong()}"></label>
+        <label>Boş <input type="number" min="0" th:max="${course.questions()}"
+            th:name="|results[${stat.index}].blank|" th:value="${result?.blank()}"></label>
+      </div>
+    </fieldset>
+    <button class="primary" type="submit">Denemeyi kaydet</button>
+  </form>
+</main>
+</body>
+</html>
