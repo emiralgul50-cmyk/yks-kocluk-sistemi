@@ -1,5 +1,7 @@
 package com.ykskocluk.studyplan;
 
+import com.ykskocluk.dashboard.PanelAccount;
+
 import com.ykskocluk.meeting.*;
 import com.ykskocluk.message.*;
 import com.ykskocluk.task.*;
@@ -20,6 +22,8 @@ class EmirWebTest {
     @ParameterizedTest
     @ValueSource(booleans={true,false})
     void rendersModules(boolean coach) throws Exception {
+        var lookup = mock(PanelAccount.Lookup.class);
+        when(lookup.current(any())).thenReturn(new PanelAccount("Test","Hesabı",coach,3));
         var access = mock(StudentAccess.class);
         var meetings = mock(MeetingService.class);
         var messages = mock(MessageService.class);
@@ -48,9 +52,12 @@ class EmirWebTest {
         views.setCharacterEncoding("UTF-8");
         var mvc = MockMvcBuilders.standaloneSetup(new MeetingController(meetings),
                 new MessageController(messages),new PlanController(plans,tasks),
-                new TaskController(tasks,plans,catalog)).setControllerAdvice(new ModuleAdvice(access))
+                new TaskController(tasks,plans,catalog)).setControllerAdvice(new ModuleAdvice(access,lookup))
                 .setViewResolvers(views).build();
-        mvc.perform(get("/meetings")).andExpect(status().isOk()).andExpect(content().string(containsString("Sesli")));
+        mvc.perform(get("/meetings"))
+                .andExpect(content().string(containsString("Test Hesabı")))
+                .andExpect(content().string(containsString("aria-current=\"page\"")))
+                .andExpect(status().isOk()).andExpect(content().string(containsString("Sesli")));
         mvc.perform(get("/messages")).andExpect(content().string(containsString("&lt;script&gt;")));
         mvc.perform(get("/study-plans")).andExpect(content().string(containsString("%100")));
         mvc.perform(get("/tasks")).andExpect(content().string(containsString(coach?"Düzenle":"Geri al")));

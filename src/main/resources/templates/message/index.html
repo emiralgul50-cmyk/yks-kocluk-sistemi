@@ -1,25 +1,29 @@
 <!doctype html>
 <html lang="tr" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{studyplan/parts :: head('Mesajlar')}"></head>
-<body><main class="container-xl">
-<header th:replace="~{studyplan/parts :: top('Mesajlar','/messages')}"></header>
+<head th:replace="~{fragments/layout :: head(${page})}"></head>
+<body class="app">
+<th:block th:replace="~{studyplan/parts :: shell}"></th:block>
+<main class="content emir">
+<section th:replace="~{studyplan/parts :: top('Mesajlar','/messages','Sohbetinizi açın ve son mesajları görmek için yenileyin.')}"></section>
 <div class="chat">
   <aside>
     <h2>Sohbetler</h2>
     <a class="contact" th:each="p : ${choices}" th:classappend="${p.student==sid} ? 'active'"
        th:href="@{/messages(student=${p.student})}">
+      <span class="avatar" th:text="${#strings.substring(p.name,0,1)}"></span>
       <span th:text="${p.name}"></span>
       <b class="badge bg-primary" th:text="${counts[p.peer] ?: 0}" title="Okunmamış"></b>
     </a>
   </aside>
   <section>
     <div class="line">
+      <span class="avatar" th:text="${#strings.substring(pair.name,0,1)}"></span>
       <h2 th:text="${pair.name}"></h2>
       <a th:href="@{/messages(student=${sid})}">Yenile</a>
       <form th:if="${counts[pair.peer] != null}" method="post" th:action="@{/messages/read}">
         <input type="hidden" name="student" th:value="${sid}">
         <input type="hidden" name="last" th:value="${last}">
-        <button>Okundu işaretle</button>
+        <button class="primary">Okundu işaretle</button>
       </form>
     </div>
     <div id="history">
@@ -34,7 +38,7 @@
       <input type="hidden" name="student" th:value="${sid}">
       <input type="hidden" name="recipient" th:value="${pair.peer}">
       <textarea name="body" required placeholder="Mesaj yazın…" aria-label="Mesaj"></textarea>
-      <button>Gönder</button>
+      <button class="primary">Gönder</button>
     </form>
   </section>
 </div>

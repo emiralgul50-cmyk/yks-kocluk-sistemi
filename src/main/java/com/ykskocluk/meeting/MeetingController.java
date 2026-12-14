@@ -23,6 +23,9 @@ public class MeetingController {
         var monday = now.toLocalDate().with(DayOfWeek.MONDAY);
         model.addAttribute("rows",rows);
         model.addAttribute("now",now);
+        model.addAttribute("upcoming", rows.stream()
+                .filter(m -> m.status().equals("Planlandi") && m.start().isAfter(now))
+                .limit(3).toList());
         model.addAttribute("monday",monday);
         model.addAttribute("goals",rows.stream().filter(m -> m.status().equals("Tamamlandi")
                 && !m.start().toLocalDate().isBefore(monday) && m.start().toLocalDate().isBefore(monday.plusWeeks(1)))

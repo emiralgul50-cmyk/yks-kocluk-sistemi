@@ -1,5 +1,8 @@
 package com.ykskocluk.studyplan;
 
+import com.ykskocluk.dashboard.PanelAccount;
+import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.security.core.Authentication;
 import org.springframework.dao.DataAccessException;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -11,12 +14,25 @@ import jakarta.servlet.http.HttpServletResponse;
 public class ModuleAdvice {
     private final StudentAccess access;
 
-    public ModuleAdvice(StudentAccess access) {
+    private final PanelAccount.Lookup accounts;
+
+    public ModuleAdvice(StudentAccess access, PanelAccount.Lookup accounts) {
+        this.accounts = accounts;
         this.access = access;
     }
 
     @ModelAttribute
-    void prepare(@RequestParam(required=false) Integer student, Model model) {
+    void prepare(@RequestParam(required=false) Integer student, Model model,
+                 Authentication authentication, HttpServletRequest request) {
+        model.addAttribute("me", accounts.current(authentication));
+        String path = request.getRequestURI().substring(request.getContextPath().length());
+        model.addAttribute("page", switch (path.split("/")[1]) {
+            case "meetings" -> "Görüşmeler";
+            case "messages" -> "Mesajlaşma";
+            case "study-plans" -> "Çalışma Programı";
+            case "tasks" -> "Görev Takibi";
+            default -> "Panel";
+        });
         var choices = access.choices();
         model.addAttribute("choices", choices);
         if (student != null || !choices.isEmpty()) {

@@ -1,3 +1,8 @@
-<!doctype html><html lang="tr"><head th:replace="~{studyplan/parts :: head('İşlem yapılamadı')}"></head>
-<body><main class="container"><h1>İşlem yapılamadı</h1><p th:text="${detail}"></p>
-<button id="back">Geri dön</button></main></body></html>
+<!doctype html><html lang="tr"><head th:replace="~{fragments/layout :: head('İşlem yapılamadı')}"></head>
+<body class="app">
+<th:block th:if="${me != null}" th:insert="~{studyplan/parts :: shell}"></th:block>
+<main class="content emir"><section class="card"><h1>İşlem yapılamadı</h1><p th:text="${detail}"></p>
+<div class="line">
+  <button class="primary" th:if="${me != null}" id="back">Geri dön</button>
+  <a th:href="@{/}">Ana panele dön</a>
+</div></section></main></body></html>

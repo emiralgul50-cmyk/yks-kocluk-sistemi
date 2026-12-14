@@ -1,8 +1,10 @@
 <!doctype html>
 <html lang="tr" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{studyplan/parts :: head('Haftalık program')}"></head>
-<body><main class="container-xl">
-<header th:replace="~{studyplan/parts :: top('Haftalık program','/study-plans')}"></header>
+<head th:replace="~{fragments/layout :: head(${page})}"></head>
+<body class="app">
+<th:block th:replace="~{studyplan/parts :: shell}"></th:block>
+<main class="content emir">
+<section th:replace="~{studyplan/parts :: top('Haftalık program','/study-plans','Haftanın derslerini ve tamamlanan görevleri inceleyin.')}"></section>
 <details th:if="${pair.coach}">
   <summary>Yeni program</summary>
   <form method="post" class="fields" th:action="@{/study-plans}">
@@ -11,7 +13,7 @@
     <label>İlk gün<input type="date" name="start" required></label>
     <label>Son gün<input type="date" name="end" required></label>
     <label>Açıklama<textarea name="description" maxlength="500"></textarea></label>
-    <button>Oluştur</button>
+    <button class="primary">Oluştur</button>
   </form>
 </details>
 <p th:if="${plans.empty}">Henüz program yok.</p>
@@ -21,7 +23,7 @@
     <a th:if="${prev!=null}" th:href="@{/study-plans(student=${sid},plan=${prev})}">← Önceki hafta</a>
     <select name="plan" aria-label="Program">
       <option th:each="p : ${plans}" th:value="${p.id}" th:selected="${p.id==week.id}" th:text="|${p.start} · ${p.title}|"></option>
-    </select><button>Aç</button>
+    </select><button class="primary">Aç</button>
     <a th:if="${next!=null}" th:href="@{/study-plans(student=${sid},plan=${next})}">Sonraki hafta →</a>
   </form>
   <section>
@@ -42,12 +44,13 @@
       <label>İlk gün<input type="date" name="start" required th:value="${week.start}"></label>
       <label>Son gün<input type="date" name="end" required th:value="${week.end}"></label>
       <label>Açıklama<textarea name="description" maxlength="500" th:text="${week.description}"></textarea></label>
-      <button>Kaydet</button>
+      <button class="primary">Kaydet</button>
     </form>
   </details>
   <div class="week">
     <section th:each="day : ${week.days()}">
       <strong th:text="${week.dayLabel(day)}"></strong>
+      <p class="day-count" th:text="|${rows.?[day.equals(#vars.day)].size()} görev|"></p>
       <article th:each="t : ${rows}" th:if="${t.day.equals(day)}" th:classappend="${t.done} ? 'done'">
         <b th:text="${t.title}"></b><br><small th:text="|${t.subject} · ${t.unit}|"></small>
         <div th:text="|${t.questions} soru · ${t.minutes} dk|"></div>

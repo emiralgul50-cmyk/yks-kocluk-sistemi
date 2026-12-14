@@ -1,8 +1,10 @@
 <!doctype html>
 <html lang="tr" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{studyplan/parts :: head('Günlük görevler')}"></head>
-<body><main class="container-xl">
-<header th:replace="~{studyplan/parts :: top('Günlük görevler','/tasks')}"></header>
+<head th:replace="~{fragments/layout :: head(${page})}"></head>
+<body class="app">
+<th:block th:replace="~{studyplan/parts :: shell}"></th:block>
+<main class="content emir">
+<section th:replace="~{studyplan/parts :: top('Günlük görevler','/tasks','Güne veya programa göre görevleri ve ilerlemeyi takip edin.')}"></section>
 <p th:if="${plans.empty}">Önce bir haftalık program oluşturulmalı.</p>
 <details id="taskForm" th:if="${pair.coach and !plans.empty}">
   <summary>Görev oluştur / düzenle</summary>
@@ -21,7 +23,7 @@
     </select></label>
     <label>Hedef soru<input type="number" min="0" required name="questions"></label>
     <label>Hedef dakika<input type="number" min="0" required name="minutes"></label>
-    <div><button>Kaydet</button> <button class="light" type="reset">Yeni</button></div>
+    <div><button class="primary">Kaydet</button> <button class="light" type="reset">Yeni</button></div>
   </form>
 </details>
 <div class="line">
@@ -34,20 +36,25 @@
   <button class="light" data-day="">Tüm günler</button>
   <select id="state" aria-label="Durum"><option value="">Tümü</option><option value="false">Bekleyen</option><option value="true">Tamamlanan</option></select>
 </div>
+<section class="summary">
+  <div class="line"><h2>Seçili görevler</h2><strong id="ratio"></strong></div>
+  <progress id="progress" max="100" value="0" aria-label="Görev ilerlemesi"></progress>
+</section>
 <p id="noTasks" hidden>Bu seçimde görev yok.</p>
 <section th:each="t : ${rows}" class="task" th:classappend="${t.done} ? 'done'"
  th:attr="data-id=${t.id},data-plan=${t.plan},data-course=${t.course},data-topic=${t.topic},data-day=${t.day},data-questions=${t.questions},data-minutes=${t.minutes},data-done=${t.done ? 'true' : 'false'}">
   <div class="line"><h2 th:text="${t.title}"></h2><span th:text="${t.day}"></span>
     <strong th:text="${t.done ? '✓ Tamamlandı' : '○ Bekliyor'}"></strong>
   </div>
-  <p th:text="|${t.subject} · ${t.unit} · ${t.questions} soru · ${t.minutes} dk|"></p>
+  <p class="line"><span class="badge" th:text="${t.subject}"></span>
+    <span th:text="${t.unit}"></span><span th:text="|${t.questions} soru · ${t.minutes} dk|"></span></p>
   <form th:if="${pair.coach}" method="post" class="confirm" th:action="@{/tasks/delete}">
     <input type="hidden" name="student" th:value="${sid}"><input type="hidden" name="id" th:value="${t.id}">
     <button type="button" class="edit">Düzenle</button> <button class="danger">Sil</button>
   </form>
   <form th:unless="${pair.coach}" method="post" th:action="@{/tasks/complete}">
     <input type="hidden" name="student" th:value="${sid}"><input type="hidden" name="id" th:value="${t.id}">
-    <button name="done" th:value="${!t.done}" th:text="${t.done ? 'Geri al' : 'Tamamlandı'}"></button>
+    <button class="toggle" role="checkbox" th:attr="aria-checked=${t.done ? 'true' : 'false'}" name="done" th:value="${!t.done}" th:text="${t.done ? 'Geri al' : 'Tamamlandı'}"></button>
   </form>
 </section>
 </main></body></html>
