@@ -1,0 +1,63 @@
+<!doctype html><meta charset="utf-8"><title>Regresyon</title>
+<div id="catalogBar"><button data-kind="TYT"></button><button data-kind="AYT"></button><select><option value=""></option><option>SAY</option><option>EA</option><option>SOZ</option></select><input></div>
+<div id="courseCount"></div><table id="catalog"></table><div id="ders"><h2>Fizik</h2></div>
+<select id="weekFilter" data-today="2026-12-15" data-monday="2026-12-14" data-sunday="2026-12-20"><option value=""></option><option>1</option><option>2</option></select>
+<input id="day"><select id="state"><option value=""></option><option>late</option><option>false</option><option>true</option></select>
+<select id="courseFilter"><option value=""></option><option>1</option><option>2</option></select><input id="unitFilter">
+<button id="thisWeek"></button><button id="selectVisible"></button><button id="clearVisible"></button><button id="removeSelected"></button>
+<div id="ratio"></div><div id="questions"></div><div id="minutes"></div><progress id="progress"></progress><p id="noTasks"></p>
+<input id="search"><select id="track"><option>SAY</option><option>EA</option><option>SOZ</option></select><div id="count"></div><div id="no-results"></div>
+<table class="roster"><tbody><tr data-track="SAY"><td>Ece</td></tr><tr data-track="EA"><td>Can</td></tr><tr data-track="SOZ"><td>Deniz</td></tr></tbody></table>
+<p><a href="./"></a><span id="scoreCount"></span></p><select id="series"></select><div id="chart"></div>
+<script type="application/json" id="net-data">[{"OgrenciID":1,"Ad":"A","Net":3},{"OgrenciID":2,"Ad":"B","Net":6},{"OgrenciID":1,"Ad":"A","Net":4}]</script>
+<pre id="report"></pre>
+<script>
+const el=id=>document.getElementById(id);
+let checks=0;
+window.onerror=msg=>el('report').textContent='FAILED '+msg;
+function check(ok,msg){if(!ok)throw Error(msg);checks++}
+for(const [name,tracks] of [['Biyoloji','SAY'],['Eski',''],['Fizik','SAY'],['Matematik','SAY EA'],['Kimya','SAY'],['Edebiyat','EA SOZ'],['Felsefe','SOZ'],['Türkçe','SAY EA SOZ']]){
+ const row=el('catalog').insertRow();row.dataset.kind=name==='Türkçe'?'TYT':'AYT';
+ if(tracks)row.dataset.fields=tracks;
+ if(name==='Fizik'){row.className='selected';row.dataset.topics='Vektörler'}
+ row.insertCell().innerHTML='<a href="?course=1">'+name+'</a>';
+}
+for(const [day,course,unit,plan,done] of [[14,1,'Oran',1,false],[15,2,'Paragraf',1,true],[16,1,'Problemler',2,false]]){
+ const s=document.createElement('section');s.className='task';
+ Object.assign(s.dataset,{day:'2026-12-'+day,course,unit,plan,done,questions:20,minutes:30});
+ s.innerHTML='<strong></strong><input type="checkbox" name="ids">';document.body.append(s)
+}
+</script>
+<script src="../../main/resources/static/js/panel.js"></script>
+<script src="../../main/resources/static/js/exams.js"></script>
+<script src="../../main/resources/static/js/emir.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+ const set=(e,v)=>{e.value=v;e.dispatchEvent(new Event('input'));e.dispatchEvent(new Event('change'))};
+ const rows=()=>[...el('catalog').rows].filter(r=>!r.hidden).map(r=>r.innerText.trim()).join(',');
+ check(rows()==='Türkçe','TYT');
+ document.querySelector('button[data-kind=AYT]').click();check(el('courseCount').textContent==='7 ders','all');
+ const bar=el('catalogBar');
+ for(const [field,list] of [['SAY','Biyoloji,Fizik,Matematik,Kimya'],['EA','Matematik,Edebiyat'],['SOZ','Edebiyat,Felsefe']]){
+   set(bar.querySelector('select'),field);check(rows()===list,field+rows())
+ }
+ check(el('ders').hidden,'stale');
+ set(bar.querySelector('select'),'SAY');set(bar.querySelector('input'),'vektör');check(rows()==='Fizik','query');
+ check(el('scoreCount').textContent.includes('2 sonuç'),'scores');set(el('series'),'2');check(el('scoreCount').textContent.includes('1 sonuç'),'scores2');
+ for(const [field,q] of [['EA','can'],['SOZ','deniz'],['SAY','ece']]){
+   set(el('track'),field);set(el('search'),q);check(el('count').textContent==='1',field);
+ }
+ const n=()=>document.querySelectorAll('.task:not([hidden])').length;
+ check(n()===3&&el('removeSelected').disabled,'empty');
+ el('selectVisible').click();set(el('courseFilter'),'1');check(n()===2&&document.querySelectorAll(':checked[name=ids]').length===2,'scope');
+ set(el('unitFilter'),'oran');check(n()===1,'topic');set(el('state'),'late');set(el('weekFilter'),'1');
+ check(n()===1&&el('questions').textContent==='20 soru'&&el('minutes').textContent==='30 dk','totals');
+ set(el('state'),'true');check(n()===0&&el('removeSelected').disabled,'hidden');
+ set(el('courseFilter'),'');set(el('unitFilter'),'');check(n()===1&&el('ratio').textContent.includes('%100'),'done');
+ set(el('state'),'false');check(n()===1,'pending');
+ check(weekTitle('14-20 Aralık YKS Hazırlık Programı','2026-12-21','2026-12-27')==='21–27 Aralık YKS Hazırlık Programı','range');
+ check(weekTitle('14–20 Aralık YKS','2026-12-28','2027-01-03')==='28 Aralık 2026–3 Ocak 2027 YKS','year');
+ check(weekTitle('Özel','2026-12-28','2027-01-03')==='Özel','custom');
+ el('report').textContent='OK '+checks;
+});
+</script>

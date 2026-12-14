@@ -19,6 +19,23 @@ public class MeetingController {
         Integer student = (Integer) model.getAttribute("sid");
         if (student==null) return "studyplan/empty";
         var rows = service.list(student);
+        var owners=new java.util.HashMap<Integer,Integer>();
+        var names=new java.util.HashMap<Integer,String>();
+        var calendar=new java.util.ArrayList<MeetingService.Meeting>();
+        if(model.getAttribute("choices") instanceof java.util.List<?> choices) {
+            for(Object item:choices) {
+                var pair=(com.ykskocluk.studyplan.StudentAccess.Pair)item;
+                if(!pair.coach()) break;
+                for(var m:pair.student()==student?rows:service.list(pair.student())) {
+                    names.put(m.id(),pair.name());
+                    owners.put(m.id(),pair.student());
+                    calendar.add(m);
+                }
+            }
+        }
+        model.addAttribute("calendarRows",calendar);
+        model.addAttribute("studentNames",names);
+        model.addAttribute("owners",owners);
         var now = LocalDateTime.now(ZoneId.of("Europe/Istanbul"));
         var monday = now.toLocalDate().with(DayOfWeek.MONDAY);
         model.addAttribute("rows",rows);

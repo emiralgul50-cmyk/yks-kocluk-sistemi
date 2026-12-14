@@ -16,11 +16,14 @@ public class TaskService {
     public record Task(int id, int plan, int course, int topic, String title, LocalDate day,
                        int questions, int minutes, boolean done, String subject, String unit) {}
 
+    private final com.ykskocluk.notice.NoticeService notices;
     private final JdbcTemplate db;
     private final StudentAccess access;
     private final Catalog catalog;
 
-    public TaskService(JdbcTemplate db, StudentAccess access, Catalog catalog) {
+    public TaskService(JdbcTemplate db, StudentAccess access, Catalog catalog,
+            com.ykskocluk.notice.NoticeService notices) {
+        this.notices=notices;
         this.db = db;
         this.access = access;
         this.catalog = catalog;
@@ -40,7 +43,8 @@ public class TaskService {
     }
 
     public void save(Form f) {
-        access.get(f.student).requireCoach();
+        var actor=access.get(f.student);
+        actor.requireCoach();
         check(f.title!=null && !f.title.isBlank() && f.title.length()<=100, "Görev adı girin.");
         check(f.questions>=0 && f.minutes>=0, "Hedefler negatif olamaz.");
         check(catalog.matches(f.topic,f.course), "Konu seçilen derse ait olmalı.");
@@ -53,12 +57,20 @@ public class TaskService {
                 INSERT dbo.Gorevler (KonuID,GorevAdi,GorevTarihi,HedefSoruSayisi,HedefSureDakika,ProgramID)
                 VALUES (?,?,?,?,?,?)
                 """,f.topic,f.title,f.day,f.questions,f.minutes,f.plan);
+            notices.send(actor.peer(),"task-"+java.util.UUID.randomUUID(),"Yeni görev",f.title,
+                    "/tasks?student="+f.student+"&plan="+f.plan);
         } else {
             changed(db.update("""
                 UPDATE dbo.Gorevler SET KonuID=?,GorevAdi=?,GorevTarihi=?,HedefSoruSayisi=?,HedefSureDakika=?
                 WHERE ProgramID=? AND GorevID=?
                 """,f.topic,f.title,f.day,f.questions,f.minutes,f.plan,f.id));
         }
+    }
+
+    public void removeSelected(int student,List<Integer> ids) {
+        access.get(student).requireCoach();
+        check(!ids.isEmpty() && ids.size()<=100,"1–100 görev seçin.");
+        for(int id:ids.stream().distinct().sorted().toList()) delete(student,id);
     }
 
     public void delete(int student, int id) {

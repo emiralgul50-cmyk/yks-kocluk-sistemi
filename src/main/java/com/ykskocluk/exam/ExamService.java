@@ -37,11 +37,14 @@ public class ExamService {
     private static final RowMapper<Exam> EXAM = (r,i) -> new Exam(r.getInt("DenemeID"), r.getString("DenemeAdi"),
             r.getString("YayinAdi"), LocalDate.parse(r.getString("SinavTarihi")), ExamType.valueOf(r.getString("DenemeTuru")));
 
+    private final com.ykskocluk.notice.NoticeService notices;
     private final JdbcTemplate db;
     private final StudentAccess access;
     private final CatalogService catalog;
 
-    public ExamService(JdbcTemplate db, StudentAccess access, CatalogService catalog) {
+    public ExamService(JdbcTemplate db, StudentAccess access, CatalogService catalog,
+            com.ykskocluk.notice.NoticeService notices) {
+        this.notices=notices;
         this.db = db;
         this.access = access;
         this.catalog = catalog;
@@ -58,7 +61,7 @@ public class ExamService {
     }
 
     public Editor editor(int student, Integer id, ExamType type) {
-        access.get(student).requireCoach();
+        access.get(student);
         Exam exam = id == null ? new Exam(0, "", "", LocalDate.now(), type == null ? ExamType.TYT : type)
                 : getExam(student, id);
         ExamType selected = type == null ? exam.type : type;
@@ -72,7 +75,7 @@ public class ExamService {
     }
 
     public void save(int student, Integer id, Form form) {
-        access.get(student).requireCoach();
+        var actor=access.get(student);
         lockStudent(student);
         Exam previous = id == null ? null : getExam(student, id);
         check(form.type != null && form.date != null && form.date.getYear() >= 1 && form.date.getYear() <= 9999,
@@ -80,13 +83,13 @@ public class ExamService {
         String name = required(form.name, "Deneme adı");
         String publisher = required(form.publisher, "Yayınevi");
         var allowed = courses(student, form.type).stream().collect(Collectors.toMap(Course::id, Function.identity()));
-        List<ExamResult> results = form.results == null ? List.of() : form.results;
+        List<ExamResult> results = new java.util.ArrayList<>();
         Set<Integer> seen = new HashSet<>();
-        for (ExamResult result : results) {
+        for (ExamResult result : form.results == null ? List.<ExamResult>of() : form.results) {
             check(result != null && seen.add(result.course()), "Aynı ders bir denemede yalnızca bir kez girilebilir.");
             Course course = allowed.get(result.course());
             check(course != null, "Ders, sınav türü ve öğrencinin alanıyla uyumlu olmalı.");
-            if (!result.empty()) result.validate(course.questions());
+            results.add(result.calculate(course.questions()));
         }
         var scored = results.stream().filter(result -> !result.empty()).toList();
         boolean sameType = previous != null && previous.type == form.type;
@@ -125,6 +128,13 @@ public class ExamService {
         db.batchUpdate("""
             INSERT dbo.DenemeSonuclari (DenemeID,DersID,DogruSayisi,YanlisSayisi,BosSayisi) VALUES (?,?,?,?,?)
             """, scored.stream().map(r -> new Object[]{exam, r.course(), r.correct(), r.wrong(), r.blank()}).toList());
+        if(id==null && !actor.coach()) {
+            String who=db.queryForObject("SELECT Ad+' '+Soyad FROM dbo.Kullanicilar WHERE KullaniciID=?",String.class,actor.me());
+            var net=scored.stream().map(ExamResult::net).reduce(BigDecimal.ZERO,BigDecimal::add);
+            notices.send(actor.peer(),"exam-"+exam,"Yeni deneme",String.format(java.util.Locale.forLanguageTag("tr"),
+                    "%s, %s adlı %s deneme sonucunu ekledi. Toplam net: %.2f",who,name,form.type,net),
+                    "/denemeler?student="+student+"&type="+form.type);
+        }
     }
 
     public ExamType delete(int student, int id) {
@@ -143,7 +153,10 @@ public class ExamService {
 
     private List<Course> courses(int student, ExamType type) {
         String track = db.queryForObject("SELECT PuanTuru FROM dbo.Ogrenciler WHERE OgrenciID=?", String.class, student);
-        return catalog.courses(type.name(), track);
+        var order = List.of("Türkçe","Sosyal Bilimler","Temel Matematik","Fen Bilimleri");
+        return catalog.courses(type.name(), track).stream().sorted(java.util.Comparator.comparingInt(c ->
+                type == ExamType.AYT ? ("Matematik".equals(c.name()) ? 0 : 1) :
+                (order.contains(c.name()) ? order.indexOf(c.name()) : 4))).toList();
     }
 
     private Exam getExam(int student, int id) {

@@ -271,3 +271,36 @@ td small{margin-top:4px}
  .dashboard-app .stat .icon{width:20px;height:20px}
  .dashboard-app .row{flex-wrap:wrap}
 }
+
+.exam-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}.exam-stats b{display:block;font-size:22px;color:#367c59}.exam-score output{font-weight:700;color:#367c59}
+
+.bell{position:relative;margin-left:auto;margin-right:18px;z-index:50}
+.bell summary{cursor:pointer;list-style:none}.bell b{color:#286145}
+.bell>.card{position:absolute;right:0;top:32px;width:min(340px,80vw);max-height:65vh;overflow:auto;background:white;box-shadow:0 10px 30px #163f3420}
+.bell article{padding:12px 0;border-top:1px solid #dcebe3;overflow-wrap:anywhere}
+.bell button,.quick a{background:#e6f3eb;color:#2d624d;border:0;border-radius:8px;padding:7px 10px;cursor:pointer}
+.quick{display:flex;gap:8px;flex-wrap:wrap;margin-block:14px}
+:focus-visible{outline:3px solid #367c59;outline-offset:3px}
+.roster tbody tr{cursor:pointer}.roster tbody tr:hover{background:#f2f8f4}
+.roster tr[hidden]{display:none}
+
+/* Compact desktop controls */
+body input:is([type=checkbox],[type=radio]){width:16px!important;height:16px;min-height:0;padding:0;margin:0;accent-color:var(--green-800);flex:none}
+.quick a,.switch,.bell summary{display:inline-flex;align-items:center;gap:7px;font-weight:600}
+.quick a{padding:10px 14px}.quick a:hover,.bell button:hover{background:#c5e5d0}
+.bell summary{color:#2d624d;padding:7px;background:#e6f3eb;border-radius:30px}
+.bell b:not(:empty){background:#286149;color:white;border-radius:20px;padding:2px 6px;font-size:11px}
+.bell>.card{top:44px;right:0;max-width:calc(100vw - 180px);padding:14px}
+.bell article{padding:10px;border-radius:9px;font-size:13px}.bell article.fresh{background:#e6f3eb;border-left:3px solid #367c59}
+.bell article p{margin:5px 0}.bell article a{font-weight:650;text-decoration:underline}.bell button{margin:4px 0}
+.exam-stats .card{padding:14px;border-top:3px solid #65ad83;overflow-wrap:anywhere}
+.person .exam-stats{grid-template-columns:repeat(4,minmax(0,1fr));margin:16px 0}
+.person .exam-stats b{font-size:17px;margin-block:6px}
+.profileGrid{display:grid;grid-template-columns:2fr 1fr;gap:16px;align-items:start}
+.profileGrid aside{display:grid;gap:12px}.profileGrid .edit{max-width:none}
+.profileGrid aside p{padding-block:8px;border-bottom:1px solid var(--border);font-size:13px}
+.studentFind{display:flex;flex-wrap:wrap;gap:14px}.studentFind>div{margin-right:auto}
+.studentFind #track{width:145px}.studentFind .search{width:min(280px,100%)}
+.roster tbody td{padding:10px 6px;overflow-wrap:anywhere}.roster .avatar{float:left;margin-right:7px;width:32px;height:32px;font-size:12px}
+.roster a.badge{padding:7px 12px;background:#367c59;color:white}
+@media(max-width:950px){.person .exam-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.profileGrid{grid-template-columns:1fr}}

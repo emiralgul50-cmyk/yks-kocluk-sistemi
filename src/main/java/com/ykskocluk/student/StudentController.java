@@ -17,6 +17,9 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 @RequestMapping("/ogrenciler")
 public class StudentController {
+    @org.springframework.beans.factory.annotation.Autowired private com.ykskocluk.exam.ExamService exams;
+    @org.springframework.beans.factory.annotation.Autowired private com.ykskocluk.task.TaskService tasks;
+    @org.springframework.beans.factory.annotation.Autowired private com.ykskocluk.meeting.MeetingService meetings;
     private final PanelAccount.Lookup accounts;
     private final OgrenciRepository students;
     private final OkulRepository schools;
@@ -52,6 +55,31 @@ public class StudentController {
         var student = students.findByOgrenciIdAndKoc_KocId(id, coach.profileId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         model.addAttribute("student", student);
+        var stats=new java.util.LinkedHashMap<String,String>();
+        var tr=java.util.Locale.forLanguageTag("tr");
+        for(var type:com.ykskocluk.exam.ExamType.values()) {
+            var values=exams.history(id,type).stream().filter(e->!e.scores().isEmpty()).map(e->e.net()).toList();
+            stats.put("Son "+type,values.isEmpty()?"Kayıt yok":String.format(tr,"%.2f",values.getLast()));
+            stats.put(type+" farkı",values.size()<2?"İki sonuç gerekli":String.format(tr,"%+.2f",
+                    values.getLast().subtract(values.get(values.size()-2))));
+        }
+        var rows=tasks.list(id);
+        var list=meetings.list(id);
+        var now=java.time.LocalDateTime.now(java.time.ZoneId.of("Europe/Istanbul"));
+        var fmt=java.time.format.DateTimeFormatter.ofPattern("dd MMM HH:mm",tr);
+        stats.put("Tüm görevler",rows.isEmpty()?"Görev yok":"%"+Math.round(100.0*rows.stream().filter(x->x.done()).count()/rows.size()));
+        stats.put("Yaklaşan görüşme",list.stream().filter(x->x.status().equals("Planlandi")&&x.start().isAfter(now))
+                .map(x->x.start().format(fmt)).findFirst().orElse("Yok"));
+        stats.put("Son görüşme",list.reversed().stream().filter(x->!x.end().isAfter(now))
+                .map(x->x.start().format(fmt)+" · "+x.display(now)).findFirst().orElse("Yok"));
+        stats.put("Son eklenen görev",rows.stream().max(java.util.Comparator.comparingInt(x->x.id()))
+                .map(x->x.title()+(x.done()?" ✓":" · Bekliyor")).orElse("Yok"));
+        model.addAttribute("stats",stats);
+        model.addAttribute("progress",rows.isEmpty()?null:Math.round(100.0*rows.stream().filter(x->x.done()).count()/rows.size()));
+        model.addAttribute("recentTasks",rows.stream().sorted(java.util.Comparator.comparingInt(
+                com.ykskocluk.task.TaskService.Task::id).reversed()).limit(3).toList());
+        model.addAttribute("recentMeetings",list.reversed().stream().filter(x->!x.start().isAfter(now))
+                .limit(3).map(x->x.start().format(fmt)+" · "+x.label()+" · "+x.display(now)).toList());
         model.addAttribute("schools", schools.findAll());
         if (!model.containsAttribute("goals")) {
             model.addAttribute("goals", new Goals(student.getHedefUniversite(), student.getHedefBolum(),

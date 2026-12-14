@@ -25,13 +25,22 @@ public class TaskController {
         if (student==null) return "studyplan/empty";
         model.addAttribute("plans",plans.list(student));
         model.addAttribute("rows",service.list(student));
-        model.addAttribute("today",LocalDate.now(ZoneId.of("Europe/Istanbul")));
+        var today=LocalDate.now(ZoneId.of("Europe/Istanbul"));
+        model.addAttribute("today",today);
+        model.addAttribute("monday",today.with(DayOfWeek.MONDAY));
+        model.addAttribute("sunday",today.with(DayOfWeek.SUNDAY));
         var topics = catalog.topics();
         var courses = new java.util.LinkedHashMap<Integer,String>();
         topics.forEach(t -> courses.put(t.course(),t.subject()));
         model.addAttribute("courses",courses);
         model.addAttribute("topics",topics);
         return "task/index";
+    }
+
+    @PostMapping("/selected")
+    String selected(@RequestParam int student,@RequestParam java.util.List<Integer> ids) {
+        service.removeSelected(student,ids);
+        return "redirect:/tasks?student="+student;
     }
 
     @PostMapping("/delete")

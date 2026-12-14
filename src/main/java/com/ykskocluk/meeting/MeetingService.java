@@ -41,6 +41,9 @@ public class MeetingService {
     public record Meeting(int id, String type, LocalDateTime start, LocalDateTime end,
                           String link, String status, String note) {
         public String label() { return "Sesli".equals(type) ? "Sesli" : "Görüntülü"; }
+        public String display(LocalDateTime now) {
+            return "Planlandi".equals(status) && !end.isAfter(now) ? "Süresi Geçti" : state();
+        }
         public String state() {
             return switch(status) {
                 case "Planlandi" -> "Planlandı";
@@ -50,10 +53,13 @@ public class MeetingService {
         }
     }
 
+    private final com.ykskocluk.notice.NoticeService notices;
     private final JdbcTemplate db;
     private final StudentAccess access;
 
-    public MeetingService(JdbcTemplate db, StudentAccess access) {
+    public MeetingService(JdbcTemplate db, StudentAccess access,
+            com.ykskocluk.notice.NoticeService notices) {
+        this.notices=notices;
         this.db = db;
         this.access = access;
     }
@@ -84,11 +90,17 @@ public class MeetingService {
                 INSERT dbo.Gorusmeler (GorusmeTuru,BaslangicZamani,BitisZamani,ZoomLink,GorusmeNotu,OgrenciID,KocID)
                 VALUES (?,?,?,?,?,?,?)
                 """,f.type,f.start,f.end,link,f.note,f.student,p.coachId());
+            notices.send(p.peer(),"new-"+java.util.UUID.randomUUID(),"Yeni görüşme",f.start.toString(),"/meetings?student="+f.student);
         } else {
+            boolean rescheduled=db.queryForObject("""
+                SELECT COUNT(*) FROM dbo.Gorusmeler WITH(UPDLOCK) WHERE GorusmeID=? AND KocID=? AND OgrenciID=?
+                AND (BaslangicZamani<>? OR BitisZamani<>?)
+                """,Integer.class,f.id,p.coachId(),f.student,f.start,f.end)>0;
             changed(db.update("""
                 UPDATE dbo.Gorusmeler SET GorusmeTuru=?,BaslangicZamani=?,BitisZamani=?,ZoomLink=?,GorusmeNotu=?
                 WHERE OgrenciID=? AND KocID=? AND GorusmeID=? AND Durum='Planlandi'
                 """,f.type,f.start,f.end,link,f.note,f.student,p.coachId(),f.id));
+            if(rescheduled) both(p,"Görüşme saati değişti",f.start.toString());
         }
     }
 
@@ -104,5 +116,11 @@ public class MeetingService {
         changed(db.update("""
             UPDATE dbo.Gorusmeler SET Durum=? WHERE OgrenciID=? AND KocID=? AND GorusmeID=? AND Durum='Planlandi'
             ""","cancel".equals(action) ? "Iptal" : "Tamamlandi",student,p.coachId(),id));
+        if("cancel".equals(action)) both(p,"Görüşme iptal edildi","Görüşme no. "+id);
+    }
+
+    private void both(StudentAccess.Pair p,String title,String detail) {
+        String key="meeting-"+java.util.UUID.randomUUID();
+        for(int uid:new int[]{p.me(),p.peer()}) notices.send(uid,key,title,detail,"/meetings?student="+p.student());
     }
 }

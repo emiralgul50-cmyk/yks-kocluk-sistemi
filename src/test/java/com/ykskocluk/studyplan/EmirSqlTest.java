@@ -20,9 +20,14 @@ import org.springframework.transaction.annotation.Transactional;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.when;
 
-@SpringBootTest
-@ActiveProfiles("local")
-@EnabledIfEnvironmentVariable(named="YKS_DB_PASSWORD", matches=".+")
+@org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable(named="YKS_TEST_SQL",matches="true")
+@SpringBootTest(properties={
+    "spring.datasource.url=jdbc:sqlserver://127.0.0.1:1433;databaseName=YKS_KoclukDB_Test;encrypt=true;trustServerCertificate=true",
+    "spring.datasource.driver-class-name=com.microsoft.sqlserver.jdbc.SQLServerDriver",
+    "spring.datasource.username=${YKS_TEST_USER}",
+    "spring.datasource.password=${YKS_TEST_PASSWORD}",
+    "spring.jpa.hibernate.ddl-auto=validate"
+})
 @Transactional
 class EmirSqlTest {
     @MockitoBean SessionEmail session;

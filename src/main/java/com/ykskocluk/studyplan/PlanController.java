@@ -18,7 +18,7 @@ public class PlanController {
     }
 
     @GetMapping
-    String index(Model model, @RequestParam(required=false) Integer plan) {
+    String index(Model model, jakarta.servlet.http.HttpSession session, @RequestParam(required=false) Integer plan) {
         Integer student = (Integer) model.getAttribute("sid");
         if (student==null) return "studyplan/empty";
         var plans = service.list(student);
@@ -35,6 +35,13 @@ public class PlanController {
         if (index+1<plans.size()) model.addAttribute("next",plans.get(index+1).id());
         var rows = tasks.list(student).stream().filter(t -> t.plan()==selected.id()).toList();
         long done = rows.stream().filter(TaskService.Task::done).count();
+        var token=java.util.UUID.randomUUID();
+        session.setAttribute("weekToken",token);
+        model.addAttribute("weekToken",token);
+        model.addAttribute("questions",rows.stream().mapToLong(TaskService.Task::questions).sum());
+        model.addAttribute("minutes",rows.stream().mapToLong(TaskService.Task::minutes).sum());
+        model.addAttribute("late",rows.stream().filter(x->!x.done() && x.day().isBefore(today)).count());
+        model.addAttribute("today",today);
         model.addAttribute("week",selected);
         model.addAttribute("rows",rows);
         model.addAttribute("done",done);

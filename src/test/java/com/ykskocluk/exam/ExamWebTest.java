@@ -63,8 +63,21 @@ class ExamWebTest {
                 .andExpect(content().string(containsString("24,50 net")))
                 .andExpect(content().string(containsString("AYT &lt;Test&gt;")))
                 .andExpect(content().string(containsString("exam-course-net")))
-                .andExpect(content().string(not(containsString("Deneme ekle"))));
+                .andExpect(content().string(containsString("+ Deneme Sonucu Gir")))
+                .andExpect(content().string(not(containsString("/denemeler/sil"))));
         mvc.perform(get("/denemeler").param("student", "2")).andExpect(status().isForbidden());
+    }
+
+    @Test
+    void studentCanSubmitOwnExamOnly() throws Exception {
+        var mvc=mvc(false);
+        mvc.perform(get("/denemeler/form").param("student","1").param("id","2")).andExpect(status().isOk());
+        mvc.perform(post("/denemeler/kaydet").param("student","2")).andExpect(status().isForbidden());
+        mvc.perform(post("/denemeler/kaydet").param("student","1")
+                .param("name",exam.name()).param("publisher",exam.publisher()).param("date",day.toString())
+                .param("type","AYT").param("results[0].course","4").param("results[0].correct","26")
+                .param("results[0].wrong","6").param("results[0].blank","8")).andExpect(status().is3xxRedirection());
+        verify(exams).save(1,null,new Form(exam.name(),exam.publisher(),day,ExamType.AYT,List.of(result)));
     }
 
     @Test
@@ -78,6 +91,15 @@ class ExamWebTest {
                 .param("results[0].wrong", "6").param("results[0].blank", "8"))
                 .andExpect(status().is3xxRedirection());
         verify(exams).save(1, 2, new Form(exam.name(), exam.publisher(), day, ExamType.AYT, List.of(result)));
+    }
+
+    @Test
+    void unmappedCourseCanOmitTrackAttribute() throws Exception {
+        var app=mvc(true);
+        when(catalog.courses()).thenReturn(List.of(new Course(15,"Din Kültürü / İlave Felsefe","AYT",6)));
+        app.perform(get("/katalog")).andExpect(status().isOk())
+            .andExpect(content().string(containsString("İlave Felsefe")))
+            .andExpect(content().string(not(containsString("data-fields="))));
     }
 
     @Test

@@ -6,7 +6,7 @@
 <main class="content emir">
 <section th:replace="~{studyplan/parts :: top('Haftalık program','/study-plans','Haftanın derslerini ve tamamlanan görevleri inceleyin.')}"></section>
 <details th:if="${pair.coach}">
-  <summary>Yeni program</summary>
+  <summary>+ Yeni Program Oluştur</summary>
   <form method="post" class="fields" th:action="@{/study-plans}">
     <input type="hidden" name="student" th:value="${sid}">
     <label>Program adı<input name="title" maxlength="100" required></label>
@@ -28,7 +28,7 @@
   </form>
   <section>
     <h2 th:text="${week.title}"></h2>
-    <p th:text="|${week.start} – ${week.end}|"></p>
+    <p th:text="|${#temporals.format(week.start,'dd.MM.yyyy')} – ${#temporals.format(week.end,'dd.MM.yyyy')}|"></p>
     <p class="text" th:text="${week.description}"></p>
     <p th:text="|${done} tamamlandı · ${rows.size()-done} bekliyor · %${percent}|"></p>
     <div class="progress" role="progressbar" aria-label="İlerleme" th:attr="aria-valuenow=${percent}" aria-valuemin="0" aria-valuemax="100">
@@ -47,15 +47,58 @@
       <button class="primary">Kaydet</button>
     </form>
   </details>
+  <div class="totals">
+    <b th:text="|${questions} soru|"></b><b th:text="|${minutes} dk|"></b>
+    <b th:text="|${done} tamamlandı|"></b><b th:text="|${rows.size()-done} bekliyor|"></b><b th:text="|${late} geciken|"></b>
+  </div>
+  <th:block th:if="${pair.coach}">
+    <form th:if="${undoKey!=null}" method="post" th:action="@{/study-plans/actions/undo}">
+      İşlem kaydedildi. <button class="primary" name="key" th:value="${undoKey}">Geri al</button>
+    </form>
+    <details><summary>Bu programı yeni haftaya kopyala</summary>
+      <form class="fields" id="cloneWeek" method="post" th:action="@{/study-plans/actions}">
+        <input type="hidden" name="student" th:value="${sid}">
+    <input type="hidden" name="plan" th:value="${week.id}">
+    <input type="hidden" name="token" th:value="${weekToken}">
+        <label>Program adı<input name="title" required maxlength="100" th:value="${week.title}"></label>
+        <label>Başlangıç<input name="start" type="date" required th:value="${week.start.plusWeeks(1)}"></label>
+        <label>Son gün<input name="end" type="date" required th:value="${week.end.plusWeeks(1)}"></label>
+        <button class="primary" name="mode" value="week">Kopyala</button>
+      </form>
+    </details>
+    <p id="dragHint" aria-live="polite">Sürükleyerek taşı · Ctrl ile kopyala</p>
+  </th:block>
   <div class="week">
-    <section th:each="day : ${week.days()}">
+    <section th:attr="data-dest=${day}" th:each="day : ${week.days()}">
       <strong th:text="${week.dayLabel(day)}"></strong>
       <p class="day-count" th:text="|${rows.?[day.equals(#vars.day)].size()} görev|"></p>
-      <article th:each="t : ${rows}" th:if="${t.day.equals(day)}" th:classappend="${t.done} ? 'done'">
+      <article th:attr="draggable=${pair.coach ? 'true' : 'false'}" th:each="t : ${rows}" th:if="${t.day.equals(day)}" th:classappend="${t.done} ? 'done'">
         <b th:text="${t.title}"></b><br><small th:text="|${t.subject} · ${t.unit}|"></small>
         <div th:text="|${t.questions} soru · ${t.minutes} dk|"></div>
-        <small th:text="${t.done ? '✓ Tamamlandı' : 'Bekliyor'}"></small>
+        <small th:classappend="${!t.done and t.day.isBefore(today)} ? 'overdue'" th:text="${t.done ? '✓ Tamamlandı' : (t.day.isBefore(today) ? 'Gecikti' : 'Bekliyor')}"></small>
+        <button th:if="${pair.coach}" class="more" type="button" aria-label="Görev işlemleri">•••</button>
+        <dialog th:if="${pair.coach}" class="actions" aria-label="Görev işlemleri">
+          <form method="dialog"><button aria-label="Kapat">×</button></form>
+          <h3 th:text="${t.title}"></h3>
+          <a th:href="@{/tasks(student=${sid},plan=${week.id},edit=${t.id})}">Düzenle</a>
+          <form method="post" class="transfer" th:action="@{/study-plans/actions}">
+          <input type="hidden" name="student" th:value="${sid}">
+    <input type="hidden" name="plan" th:value="${week.id}">
+    <input type="hidden" name="token" th:value="${weekToken}">
+          <input type="hidden" name="id" th:value="${t.id}">
+          <div class="destinations" hidden><label th:each="d : ${week.days()}"><input type="checkbox" name="days" th:value="${d}"><span th:text="${week.dayLabel(d)}"></span></label></div>
+          <button name="mode" value="move">Başka güne taşı</button>
+          <button name="mode" value="copy">Görevi kopyala</button>
+          <button name="mode" value="spread">Seçilen günlere dağıt</button>
+          <button name="mode" value="daily">Her gün tekrarla</button>
+          <button name="mode" value="weekday">Hafta içi tekrarla</button>
+          </form>
+          <form method="post" class="confirm" th:action="@{/tasks/delete}">
+            <input type="hidden" name="student" th:value="${sid}"><button class="danger" name="id" th:value="${t.id}">Sil</button>
+          </form>
+        </dialog>
       </article>
+      <a th:if="${pair.coach}" th:href="@{/tasks(student=${sid},plan=${week.id},add=${day})}">+ Görev Ekle</a>
     </section>
   </div>
   <a th:href="@{/tasks(student=${sid},plan=${week.id})}">Haftanın görevlerini aç →</a>

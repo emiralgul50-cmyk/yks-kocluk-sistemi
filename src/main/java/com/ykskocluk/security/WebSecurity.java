@@ -34,7 +34,7 @@ public class WebSecurity {
         return http.authorizeHttpRequests(auth -> auth
                 .requestMatchers("/login", "/css/**", "/fonts/**", "/images/**", "/js/**", "/error").permitAll()
                 .requestMatchers("/ogrenciler", "/ogrenciler/**").hasRole("KOC")
-                .requestMatchers("/katalog", "/katalog/**", "/denemeler/form", "/denemeler/kaydet", "/denemeler/sil")
+                .requestMatchers("/katalog", "/katalog/**", "/denemeler/sil")
                 .hasRole("KOC")
                 .anyRequest().authenticated())
             .formLogin(form -> form.loginPage("/login").defaultSuccessUrl("/", true).permitAll())
