@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${page})}"></head>
+<body class="app">
+<aside th:replace="~{fragments/layout :: sidebar}"></aside>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="content my-profile">
+  <a class="back" th:href="@{/}"><svg th:replace="~{fragments/layout :: icon('left')}"></svg>Ana Panel</a>
+  <div class="profile-heading">
+    <span class="avatar" aria-hidden="true" th:text="${me.initials()}"></span>
+    <div><h1 th:text="${me.fullName()}"></h1>
+      <span class="badge" th:text="${me.coach() ? 'Koç' : 'Öğrenci'}"></span>
+    </div>
+  </div>
+  <div class="profile-columns">
+    <section class="card">
+      <h2><svg th:replace="~{fragments/layout :: icon('users')}"></svg>Hesap bilgilerim</h2>
+      <dl>
+        <div><dt>E-posta</dt><dd th:text="${email}"></dd></div>
+        <div><dt>Telefon</dt><dd th:text="${#strings.isEmpty(phone) ? 'Belirtilmedi' : phone}"></dd></div>
+        <div><dt>Kayıt tarihi</dt><dd th:text="${#temporals.format(joined, 'dd.MM.yyyy')}"></dd></div>
+      </dl>
+      <a th:unless="${me.coach()}" class="profile-link" th:href="@{/study-plans}">Çalışma programım <svg th:replace="~{fragments/layout :: icon('right')}"></svg></a>
+    </section>
+    <section class="card" th:if="${me.coach()}">
+      <h2><svg th:replace="~{fragments/layout :: icon('book')}"></svg>Koçluk bilgilerim</h2>
+      <dl>
+        <div><dt>Uzmanlık alanı</dt><dd th:text="${specialty}"></dd></div>
+        <div><dt>Deneyim</dt><dd th:text="|${years} yıl|"></dd></div>
+        <div><dt>Öğrenci sayısı</dt><dd class="badge" th:text="${total}"></dd></div>
+      </dl>
+      <a class="profile-link" th:href="@{/ogrenciler}">Öğrencilerim <svg th:replace="~{fragments/layout :: icon('right')}"></svg></a>
+    </section>
+    <section class="card" th:unless="${me.coach()}">
+      <h2><svg th:replace="~{fragments/layout :: icon('target')}"></svg>Okulum ve hedeflerim</h2>
+      <dl>
+        <div><dt>Koçum</dt><dd th:text="${mentor}"></dd></div>
+        <div><dt>Okul</dt><dd th:text="${school}"></dd></div>
+        <div><dt>Sınıf</dt><dd th:text="${grade}"></dd></div>
+        <div><dt>Puan türü</dt><dd th:text="${track == 'SOZ' ? 'SÖZ' : track}"></dd></div>
+        <div><dt>Hedef üniversite</dt><dd th:text="${university}"></dd></div>
+        <div><dt>Hedef bölüm</dt><dd th:text="${department}"></dd></div>
+        <div><dt>Hedef sıralama</dt><dd class="badge" th:text="${#numbers.formatInteger(rank,1,'POINT')}"></dd></div>
+      </dl>
+    </section>
+  </div>
+</main></body></html>

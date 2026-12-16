@@ -69,8 +69,9 @@
     <summary aria-label="Bildirimler"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 17h16l-2-4V9a6 6 0 0 0-12 0v4zM10 20q2 3 4 0"/></svg> <b id="unread"></b></summary>
     <div class="card"><h3>Bildirimler</h3><div id="inbox" aria-live="polite"></div></div>
   </details>
-  <div class="who"><span class="avatar" th:text="${me.initials()}"></span>
+  <a class="who" th:href="@{/profil}" title="Profilim" th:attr="aria-current=${page == 'Profilim' ? 'page' : null}"><span class="avatar" th:text="${me.initials()}"></span>
     <div><b th:text="${me.fullName()}"></b><small th:text="${me.coach() ? 'Koç' : 'Öğrenci'}"></small></div>
-  </div>
+    <svg th:replace="~{fragments/layout :: icon('right')}"></svg>
+  </a>
 </header>
 </body></html>
