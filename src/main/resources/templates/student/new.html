@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Yeni öğrenci')}"></head>
+<body class="app">
+<aside th:replace="~{fragments/layout :: sidebar}"></aside>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="content registration">
+  <a class="back" th:href="@{/ogrenciler}"><svg th:replace="~{fragments/layout :: icon('left')}"></svg>Öğrencilerim</a>
+  <div class="intro"><div><h1>Yeni öğrenci</h1>
+    <p th:text="|Öğrencinin koçu olarak siz (${me.fullName()}) atanacaksınız.|"></p>
+  </div></div>
+  <p class="notice" th:if="${schools.empty}">Kayıt için önce okul listesine bir okul eklenmeli.</p>
+  <form method="post" th:action="@{/ogrenciler/yeni}" th:object="${form}" th:unless="${schools.empty}">
+    <p th:if="${problem}" class="notice error" role="alert" th:text="|${problem} Şifreyi yeniden girin.|"></p>
+    <section class="card">
+      <h2><svg th:replace="~{fragments/layout :: icon('users')}"></svg>Hesap bilgileri</h2>
+      <div class="entry-fields">
+        <label>Ad<input required maxlength="50" th:field="*{firstName}" autocomplete="off"></label>
+        <label>Soyad<input required maxlength="50" th:field="*{lastName}" autocomplete="off"></label>
+        <label>Doğum tarihi<input required type="date" min="0001-01-01" th:max="${latestBirth}" th:field="*{birthDate}"></label>
+        <label class="wide">E-posta adresi<input required type="email" maxlength="100" autocomplete="off" th:field="*{email}"></label>
+        <label>Öğrenci şifresi<input required type="password" name="password" autocomplete="new-password" maxlength="72"></label>
+      </div>
+    </section>
+    <section class="card">
+      <h2><svg th:replace="~{fragments/layout :: icon('target')}"></svg>Okul ve akademik hedefler</h2>
+      <div class="entry-fields">
+        <label>Okul<select required th:field="*{schoolId}">
+          <option value="">Okul seçin</option>
+          <option th:each="s : ${schools}" th:value="${s.getOkulID()}" th:text="|${s.okulAdi} · ${s.ilce}, ${s.il}|"></option>
+        </select></label>
+        <label>Sınıf<select required th:field="*{grade}">
+          <option value="">Sınıf seçin</option>
+          <option th:each="g : ${#numbers.sequence(9,12)}" th:value="${g}" th:text="|${g}. sınıf|"></option>
+          <option value="Mezun">Mezun</option>
+        </select></label>
+        <label>Puan türü<select required th:field="*{scoreType}">
+          <option value="">Puan türü seçin</option><option value="SAY">Sayısal</option>
+          <option value="EA">Eşit ağırlık</option><option value="SOZ">Sözel</option>
+        </select></label>
+        <label>Hedef üniversite<input required maxlength="100" th:field="*{university}"></label>
+        <label>Hedef bölüm<input required maxlength="100" th:field="*{department}"></label>
+        <label>Hedef sıralama<input required type="number" min="1" max="2147483647" th:field="*{rank}"></label>
+      </div>
+    </section>
+    <div class="entry-actions"><a th:href="@{/ogrenciler}">İptal</a><button class="primary" type="submit">Öğrenciyi Kaydet</button></div>
+  </form>
+</main>
+</body></html>

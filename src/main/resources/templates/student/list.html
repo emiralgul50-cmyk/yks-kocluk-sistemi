@@ -11,8 +11,12 @@
     <select id="track" aria-label="Puan türü"><option value="">Tüm alanlar</option><option>SAY</option><option>EA</option><option value="SOZ">SÖZ</option></select>
     <label class="search"><svg th:replace="~{fragments/layout :: icon('search')}"></svg><input type="search" id="search" aria-label="Öğrenci ara" placeholder="Öğrenci ara…"></label>
   </section>
+  <p class="notice" role="status" th:if="${created}" th:text="|${created} öğrenci listenize eklendi.|"></p>
   <section class="card roster">
-    <h2><svg th:replace="~{fragments/layout :: icon('users')}"></svg>Öğrenci listesi <span class="badge" id="count" th:text="${students.size()}"></span></h2>
+    <div class="roster-title">
+      <h2><svg th:replace="~{fragments/layout :: icon('users')}"></svg>Öğrenci listesi <span class="badge" id="count" th:text="${students.size()}"></span></h2>
+      <a class="primary" th:href="@{/ogrenciler/yeni}">+ Öğrenci Ekle</a>
+    </div>
     <table th:unless="${students.empty}">
       <thead><tr><th>Öğrenci</th><th>Okul</th><th>Puan türü</th><th>Hedef</th><th>Sıralama</th><th>İşlem</th></tr></thead>
       <tbody>
