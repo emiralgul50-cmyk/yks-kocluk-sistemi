@@ -148,6 +148,22 @@ input:focus,select:focus{outline:0;border-color:var(--green-700);box-shadow:0 0 
 .top{height:var(--header-height);padding:0 var(--content-padding);background:white;border-bottom:1px solid var(--border);box-shadow:var(--shadow-card)}
 .top strong{font-size:19px;color:var(--green-900);letter-spacing:-.03em}
 .who{border-left:1px solid var(--border);padding-left:22px}
+.top a.who{color:var(--text-primary);font-weight:400}
+.top a.who:hover b,.top a.who[aria-current] b{color:var(--green-800)}
+.top .who .icon,.profile-link .icon{width:17px;height:17px;color:var(--green-800)}
+.content.my-profile{max-width:1200px}
+.profile-heading{display:flex;align-items:center;gap:18px;margin:8px 0 28px}
+.profile-heading .avatar{width:80px;height:80px;flex:none;font-size:26px;box-shadow:0 0 0 5px var(--surface)}
+.profile-heading .badge{display:inline-block;margin-top:6px}
+.profile-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--card-gap);align-items:start}
+.profile-columns dl{margin:0}
+.profile-columns dl>div{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:16px 0}
+.profile-columns dl>div+div{border-top:1px solid var(--border)}
+.profile-columns dt{color:var(--text-secondary);flex:none}
+.profile-columns dd{margin:0;text-align:right;font-weight:600;overflow-wrap:anywhere}
+.profile-link{display:inline-flex;align-items:center;gap:6px;margin:10px 0;padding:10px 14px;border-radius:var(--radius-button);background:var(--green-100)}
+.profile-link:hover{background:var(--green-200)}
+@media(max-width:1050px){.profile-columns{grid-template-columns:1fr}}
 .avatar{display:grid;place-items:center;background:var(--gradient-primary);border-radius:50%;width:41px;height:41px;color:white;font-weight:650}
 .content{max-width:1810px;margin:auto;padding:var(--content-padding);position:relative;isolation:isolate}
 .content:before{content:"";position:absolute;inset:0 0 auto auto;z-index:-1;width:61%;height:190px;background:url("../images/hills.svg") bottom right/100% 100% no-repeat}
