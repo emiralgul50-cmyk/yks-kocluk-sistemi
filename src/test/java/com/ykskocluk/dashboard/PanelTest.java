@@ -79,7 +79,7 @@ class PanelTest {
                 .param("schoolId", student.getOkul().getOkulID().toString())
                 .param("rank","3421").param("scoreType","SAY").param("department","Bilgisayar")
                 .param("university","İTÜ")).andExpect(redirectedUrl(path));
-        students.flush();
-        assertEquals(3421, student.getHedefSiralama());
+        assertEquals(3421, db.queryForObject(
+                "SELECT HedefSiralama FROM dbo.Ogrenciler WHERE OgrenciID=?", Integer.class, student.getOgrenciId()));
     }
 }
