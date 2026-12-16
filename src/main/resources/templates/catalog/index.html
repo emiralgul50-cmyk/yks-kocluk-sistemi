@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Ders ve Konu Kataloğu')}"></head>
+<body class="app responsive-app">
+<th:block th:replace="~{exam/layout :: shell}"></th:block>
+<main class="content emir exams">
+  <section class="intro"><h1>Ders ve Konu Kataloğu</h1></section>
+  <p th:if="${message}" role="status" class="card exam-notice" th:text="${message}"></p>
+  <section class="card" th:unless="${available.empty}">
+    <h2>Ders ekle</h2>
+    <form class="line exam-actions gap-2" th:action="@{/katalog/ders}" method="post">
+      <label>Ders
+        <select name="subject" required>
+          <option th:each="s : ${available}" th:value="${s.name()}" th:text="|${s.type()} · ${s.label()}|"></option>
+        </select>
+      </label>
+      <label>Soru sayısı <input name="questions" type="number" min="1" required></label>
+      <button class="primary">Ekle</button>
+    </form>
+    <form th:action="@{/katalog/standart}" method="post">
+      <button class="secondary">Eksik standart dersleri ekle</button>
+    </form>
+  </section>
+  <section class="card">
+    <h2>Dersler <span class="badge" id="courseCount" aria-live="polite"></span></h2>
+    <form method="post" th:action="@{/katalog/konular}" data-confirm="Kayıtlı derslere eksik konular eklensin mi?">
+      <button class="secondary">Eksik Standart Konuları Ekle</button>
+    </form>
+    <div class="line" id="catalogBar" th:attr="data-current=${selected?.type()}">
+      <button class="light" data-kind="TYT">TYT</button><button class="light" data-kind="AYT">AYT</button>
+      <select aria-label="Alan"><option value="">Tüm alanlar</option><option>SAY</option><option>EA</option><option value="SOZ">SÖZ</option></select>
+      <input type="search" placeholder="Ders veya konu ara">
+    </div>
+    <p th:if="${courses.empty}">Katalogda ders bulunmuyor.</p>
+    <table th:unless="${courses.empty}" class="exam-table">
+      <thead><tr><th scope="col">Tür</th><th scope="col">Ders</th><th scope="col">Konu</th><th scope="col">Soru</th></tr></thead>
+      <tbody>
+        <tr th:each="c : ${courses}" th:classappend="${selected!=null and selected.id()==c.id()} ? 'selected'" th:attr="data-kind=${c.type()},data-fields=${tracks.get(c.id())},data-topics=${names.get(c.id())}">
+          <td th:text="${c.type()}"></td>
+          <th scope="row"><a th:href="@{/katalog#ders(course=${c.id()})}" th:text="${c.name()}"></a></th>
+          <td th:text="${names.get(c.id()).size()}"></td>
+          <td th:text="${c.questions()}"></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+  <section class="card" id="ders" th:if="${selected != null}">
+    <h2 th:text="|${selected.type()} · ${selected.name()}|"></h2>
+    <div class="line exam-actions gap-2">
+      <form class="line gap-2" th:action="@{/katalog/ders/guncelle}" method="post">
+        <input type="hidden" name="course" th:value="${selected.id()}">
+        <label>Soru sayısı <input name="questions" type="number" min="1" required th:value="${selected.questions()}"></label>
+        <button class="primary">Soru sayısını güncelle</button>
+      </form>
+      <form th:action="@{/katalog/ders/sil}" method="post" data-confirm="Ders silinsin mi?">
+        <input type="hidden" name="course" th:value="${selected.id()}">
+        <button class="secondary">Dersi sil</button>
+      </form>
+    </div>
+    <h3>Konular</h3>
+    <form class="line exam-actions gap-2" th:action="@{/katalog/konu}" method="post">
+      <input type="hidden" name="course" th:value="${selected.id()}">
+      <label>Yeni konu <input name="name" required maxlength="100"></label>
+      <button class="primary">Konu ekle</button>
+    </form>
+    <p th:if="${topics.empty}">Bu derse bağlı konu bulunmuyor.</p>
+    <div th:each="topic : ${topics}" class="line exam-actions exam-topic gap-2">
+      <form class="line gap-2" th:action="@{/katalog/konu}" method="post">
+        <input type="hidden" name="course" th:value="${selected.id()}">
+        <input type="hidden" name="id" th:value="${topic.id()}">
+        <label>Konu adı <input name="name" required maxlength="100" th:value="${topic.name()}"></label>
+        <button class="secondary">Güncelle</button>
+      </form>
+      <form th:action="@{/katalog/konu/sil}" method="post" data-confirm="Konu silinsin mi?">
+        <input type="hidden" name="course" th:value="${selected.id()}">
+        <input type="hidden" name="id" th:value="${topic.id()}">
+        <button class="secondary">Konuyu sil</button>
+      </form>
+    </div>
+  </section>
+</main>
+</body>
+</html>

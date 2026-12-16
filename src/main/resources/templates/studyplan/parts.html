@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<body>
+<th:block th:fragment="shell">
+  <link rel="stylesheet" th:href="@{/css/emir.css}">
+  <script defer th:src="@{/js/emir.js}"></script>
+  <aside th:replace="~{fragments/layout :: sidebar}"></aside>
+  <header th:replace="~{fragments/layout :: header}"></header>
+</th:block>
+<section class="intro" th:fragment="top(title,url,description)">
+  <div><h1 th:text="${title}"></h1><p th:text="${description}"></p></div>
+    <form class="line" th:if="${pair.coach and url != '/messages'}" th:action="@{__${url}__}" method="get">
+      <select name="student" aria-label="Öğrenci">
+        <option th:each="p : ${choices}" th:value="${p.student}" th:selected="${sid == p.student}" th:text="${p.name}"></option>
+      </select><button class="primary">Göster</button>
+    </form>
+    <span th:unless="${pair.coach}" th:text="|Koç · ${pair.name}|"></span>
+</section>
+</body></html>

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Giriş yap')}"></head>
+<body class="login">
+<main class="signin">
+  <section class="identity">
+    <img th:src="@{/images/logo.svg}" alt="">
+    <h1>YKS Koçluk<br>ve Öğrenci Takip Sistemi</h1>
+  </section>
+  <section class="login-form">
+    <h2>Giriş yap</h2>
+    <p>Devam etmek için hesap bilgilerinizi girin.</p>
+    <p class="notice error" role="alert" th:if="${param.error != null}">E-posta adresinizi ve şifrenizi kontrol edin.</p>
+    <p class="notice" role="status" th:if="${param.logout != null}">Oturumunuz kapatıldı.</p>
+    <form method="post" th:action="@{/login}">
+      <label for="email">E-posta adresi</label>
+      <input id="email" type="email" name="username" maxlength="100" autocomplete="username" required>
+      <label for="password">Şifre</label>
+      <div class="pass"><input id="password" name="password" type="password" autocomplete="current-password" required>
+        <button id="reveal" type="button" aria-label="Şifreyi göster" aria-pressed="false">
+          <svg th:replace="~{fragments/layout :: icon('eye')}"></svg></button>
+      </div>
+      <button type="submit" class="primary">Giriş yap</button>
+    </form>
+  </section>
+</main>
+</body></html>

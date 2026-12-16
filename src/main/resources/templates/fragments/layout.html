@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="|${title} · YKS Koçluk Sistemi|"></title>
+  <link rel="icon" th:href="@{/images/logo.svg}">
+  <link rel="stylesheet" th:href="@{/css/theme.css}">
+  <script defer th:src="@{/js/panel.js}"></script>
+</head>
+<body>
+<svg th:fragment="icon(key)" class="icon" aria-hidden="true"><use th:href="|@{/images/icons.svg}#${key}|"></use></svg>
+<button th:fragment="mobileMenu" type="button" class="mobile-menu-toggle" aria-controls="app-sidebar" aria-expanded="false">
+  Menü
+</button>
+<aside th:fragment="sidebar" id="app-sidebar" class="sidebar">
+  <a class="brand" th:href="@{/}"><img th:src="@{/images/logo.svg}" alt="">YKS<br>Koçluk Sistemi</a>
+  <nav aria-label="Ana menü">
+    <a th:href="@{/}" th:attr="aria-current=${page == 'Ana Panel' ? 'page' : null}">
+      <svg th:replace="~{fragments/layout :: icon('home')}"></svg>Ana Panel</a>
+    <a th:if="${me.coach()}" th:href="@{/ogrenciler}" th:attr="aria-current=${page == 'Öğrenciler' ? 'page' : null}">
+      <svg th:replace="~{fragments/layout :: icon('users')}"></svg>Öğrenciler</a>
+      <a th:if="${me.coach()}" th:href="@{/meetings}"
+         th:attr="aria-current=${page == 'Görüşmeler' ? 'page' : null}">
+          <svg th:replace="~{fragments/layout :: icon('video')}"></svg>
+          Görüşmeler
+      </a>
+
+      <a th:if="${me.coach()}" th:href="@{/messages}"
+         th:attr="aria-current=${page == 'Mesajlaşma' ? 'page' : null}">
+          <svg th:replace="~{fragments/layout :: icon('message')}"></svg>
+          Mesajlaşma
+      </a>
+
+      <a th:href="@{/study-plans}"
+         th:attr="aria-current=${page == 'Çalışma Programı' ? 'page' : null}">
+          <svg th:replace="~{fragments/layout :: icon('calendar')}"></svg>
+          Çalışma Programı
+      </a>
+
+      <a th:href="@{/tasks}"
+         th:attr="aria-current=${page == 'Görev Takibi' ? 'page' : null}">
+          <svg th:replace="~{fragments/layout :: icon('tasks')}"></svg>
+          Görev Takibi
+      </a>
+    <a th:href="@{/denemeler}" th:attr="aria-current=${page == 'Denemeler' ? 'page' : null}">
+      <svg th:replace="~{fragments/layout :: icon('chart')}"></svg>Denemeler</a>
+    <a th:if="${me.coach()}" th:href="@{/katalog}" th:attr="aria-current=${page == 'Ders ve Konu Kataloğu' ? 'page' : null}">
+      <svg th:replace="~{fragments/layout :: icon('tasks')}"></svg>Ders ve Konu Kataloğu</a>
+      <a th:unless="${me.coach()}" th:href="@{/meetings}"
+         th:attr="aria-current=${page == 'Görüşmeler' ? 'page' : null}">
+          <svg th:replace="~{fragments/layout :: icon('video')}"></svg>
+          Görüşmeler
+      </a>
+
+      <a th:unless="${me.coach()}" th:href="@{/messages}"
+         th:attr="aria-current=${page == 'Mesajlaşma' ? 'page' : null}">
+          <svg th:replace="~{fragments/layout :: icon('message')}"></svg>
+          Mesajlaşma
+      </a>
+
+  </nav>
+  <form th:action="@{/logout}" method="post"><button class="exit">
+    <svg th:replace="~{fragments/layout :: icon('exit')}"></svg>Çıkış Yap</button></form>
+</aside>
+<header th:fragment="header" class="top">
+  <strong th:text="${page}"></strong>
+  <details class="bell" id="bell" th:attr="data-url=@{/bildirimler}">
+    <summary aria-label="Bildirimler"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 17h16l-2-4V9a6 6 0 0 0-12 0v4zM10 20q2 3 4 0"/></svg> <b id="unread"></b></summary>
+    <div class="card"><h3>Bildirimler</h3><div id="inbox" aria-live="polite"></div></div>
+  </details>
+  <a class="who" th:href="@{/profil}" title="Profilim" th:attr="aria-current=${page == 'Profilim' ? 'page' : null}"><span class="avatar" th:text="${me.initials()}"></span>
+    <div><b th:text="${me.fullName()}"></b><small th:text="${me.coach() ? 'Koç' : 'Öğrenci'}"></small></div>
+    <svg th:replace="~{fragments/layout :: icon('right')}"></svg>
+  </a>
+</header>
+</body></html>

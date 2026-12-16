@@ -1,0 +1,5 @@
+<!doctype html><html lang="tr"><head th:replace="~{fragments/layout :: head('Hesap')}"></head>
+<body class="app">
+<th:block th:if="${me != null}" th:insert="~{studyplan/parts :: shell}"></th:block>
+<main class="content emir"><section class="card"><h1>Hesap eşleşmesi bulunamadı</h1>
+<p>Oturum e-postasına bağlı güncel bir koç ve öğrenci kaydı gerekiyor.</p><a th:href="@{/}">Ana panele dön</a></section></main></body></html>

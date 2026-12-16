@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="tr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${page})}"></head>
+<body class="app">
+<aside th:replace="~{fragments/layout :: sidebar}"></aside>
+<header th:replace="~{fragments/layout :: header}"></header>
+<main class="content person">
+
+  <a class="back" th:href="@{/ogrenciler}"><svg th:replace="~{fragments/layout :: icon('left')}"></svg>Öğrencilerim</a>
+  <div class="intro"><div><h1 th:text="|${student.kullanici.ad} ${student.kullanici.soyad}|"></h1>
+    <p th:text="|${student.kullanici.email} · Sınıf: ${student.sinif}|"></p></div></div>
+  <nav class="quick" th:with="id=${student.ogrenciId}">
+    <a th:href="@{/messages(student=${id})}"><svg th:replace="~{fragments/layout :: icon('message')}"></svg>Mesaj Gönder</a>
+    <a th:href="@{/meetings(student=${id},new=1)}"><svg th:replace="~{fragments/layout :: icon('video')}"></svg>Görüşme Planla</a>
+    <a th:href="@{/study-plans(student=${id})}"><svg th:replace="~{fragments/layout :: icon('calendar')}"></svg>Çalışma Programı</a>
+    <a th:href="@{/tasks(student=${id},new=1)}"><svg th:replace="~{fragments/layout :: icon('tasks')}"></svg>Görev Oluştur</a>
+    <a th:href="@{/denemeler(student=${id})}"><svg th:replace="~{fragments/layout :: icon('chart')}"></svg>Denemeleri İncele</a>
+  </nav>
+  <p class="card" th:text="|${student.okul.okulAdi} · ${student.puanTuru} · ${student.hedefUniversite} / ${student.hedefBolum} · ${#numbers.formatInteger(student.hedefSiralama,1,'POINT')}|"></p>
+  <section class="exam-stats"><div class="card" th:each="item : ${stats}"><small th:text="${item.key}"></small><b th:text="${item.value}"></b><progress th:if="${item.key=='Tüm görevler' and progress!=null}" max="100" th:value="${progress}" aria-label="Görev ilerlemesi"></progress></div></section>
+  <div class="profileGrid"><section class="card edit">
+    <h2><svg th:replace="~{fragments/layout :: icon('target')}"></svg>Okul ve akademik hedefler</h2>
+    <p th:if="${saved}" role="status" class="notice">Öğrenci bilgileri kaydedildi.</p>
+    <p th:if="${invalid}" role="alert" class="notice error">Alanları kontrol edin. Tüm alanlar zorunludur ve sıralama pozitif bir tam sayı olmalıdır.</p>
+    <form method="post" th:action="@{/ogrenciler/{id}(id=${student.ogrenciId})}" th:object="${goals}">
+      <label>Okul<select required th:field="*{schoolId}">
+        <option th:each="s : ${schools}" th:value="${s.getOkulID()}" th:text="|${s.okulAdi} · ${s.ilce}, ${s.il}|"></option>
+      </select></label>
+      <label>Puan türü<select required th:field="*{scoreType}"><option value="SAY">SAY</option><option value="EA">EA</option><option value="SOZ">SÖZ</option></select></label>
+      <label>Hedef üniversite<input th:field="*{university}" required maxlength="100"></label>
+      <label>Hedef bölüm<input th:field="*{department}" required maxlength="100"></label>
+      <label>Hedef sıralama<input th:field="*{rank}" type="number" required min="1" max="2147483647"></label>
+      <button class="primary">Değişiklikleri kaydet</button>
+    </form>
+  </section>
+<aside><section class="card"><h2>Son görevler</h2>
+<p th:if="${recentTasks.empty}">Henüz görev yok.</p><p th:each="r : ${recentTasks}" th:text="|${r.title} · ${r.done ? 'Tamamlandı' : 'Bekliyor'}|"></p></section>
+<section class="card"><h2>Son görüşmeler</h2><p th:if="${recentMeetings.empty}">Geçmiş görüşme yok.</p>
+<p th:each="r : ${recentMeetings}" th:text="${r}"></p></section></aside></div>
+</main></body></html>
