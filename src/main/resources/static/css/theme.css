@@ -303,4 +303,25 @@ body input:is([type=checkbox],[type=radio]){width:16px!important;height:16px;min
 .studentFind #track{width:145px}.studentFind .search{width:min(280px,100%)}
 .roster tbody td{padding:10px 6px;overflow-wrap:anywhere}.roster .avatar{float:left;margin-right:7px;width:32px;height:32px;font-size:12px}
 .roster a.badge{padding:7px 12px;background:#367c59;color:white}
+.roster-title,.entry-actions{display:flex;align-items:center;flex-wrap:wrap;gap:14px}
+.roster-title{justify-content:space-between;border-bottom:1px solid var(--border);padding:8px 0}
+.roster-title h2{border:0;min-height:44px}
+.roster-title .primary{display:inline-flex;align-items:center;min-height:40px;font-size:15px}
+.content.registration{max-width:1240px}
+.registration form{display:grid;gap:var(--card-gap)}
+.registration .entry-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;padding:18px 0 8px}
+.registration .wide{grid-column:span 2}
+.registration label{min-width:0}
+.entry-actions{justify-content:flex-end;gap:24px}
+@media(min-width:851px) and (max-height:820px){
+ .registration .back{margin-bottom:6px}
+ .registration .intro{min-height:0;margin-bottom:12px}
+ .registration form{gap:12px}
+ .registration .card h2{min-height:46px}
+ .registration .entry-fields{padding:12px 0 0;row-gap:12px}
+}
+@media(max-width:850px){
+ .registration .entry-fields{grid-template-columns:1fr}
+ .registration .wide{grid-column:auto}
+}
 @media(max-width:950px){.person .exam-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.profileGrid{grid-template-columns:1fr}}

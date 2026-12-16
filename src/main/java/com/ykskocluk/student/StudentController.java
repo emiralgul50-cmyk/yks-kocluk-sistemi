@@ -4,6 +4,9 @@ import com.ykskocluk.dashboard.PanelAccount;
 import com.ykskocluk.student.repository.*;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
+import org.springframework.dao.DataIntegrityViolationException;
+import java.nio.charset.StandardCharsets;
+import java.time.LocalDate;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
@@ -23,8 +26,11 @@ public class StudentController {
     private final PanelAccount.Lookup accounts;
     private final OgrenciRepository students;
     private final OkulRepository schools;
+    private final StudentRegistration registration;
 
-    StudentController(PanelAccount.Lookup accounts, OgrenciRepository students, OkulRepository schools) {
+    StudentController(PanelAccount.Lookup accounts, OgrenciRepository students, OkulRepository schools,
+                      StudentRegistration registration) {
+        this.registration = registration;
         this.accounts = accounts;
         this.students = students;
         this.schools = schools;
@@ -42,6 +48,35 @@ public class StudentController {
     String list(@ModelAttribute(value="me", binding=false) PanelAccount coach, Model model) {
         model.addAttribute("students", students.findByKoc_KocId(coach.profileId()));
         return "student/list";
+    }
+
+    @GetMapping("/yeni")
+    String newStudent(@ModelAttribute("form") StudentRegistration.Form form, Model model) {
+        model.addAttribute("schools", schools.findAll());
+        model.addAttribute("latestBirth", LocalDate.now().minusDays(1));
+        return "student/new";
+    }
+
+    @PostMapping("/yeni")
+    String register(@ModelAttribute(value="me", binding=false) PanelAccount coach,
+                    @Valid @ModelAttribute("form") StudentRegistration.Form form, BindingResult result,
+                    @RequestParam(defaultValue="") String password, Model model, RedirectAttributes flash) {
+        if (result.hasErrors() || form.birthDate().getYear() < 1) {
+            model.addAttribute("problem", "Alanları kontrol edin. Geçerli bir e-posta, geçmiş bir doğum tarihi ve pozitif bir sıralama girin.");
+        } else if (password.isBlank() || password.getBytes(StandardCharsets.UTF_8).length > 72) {
+            model.addAttribute("problem", "Şifre boş bırakılamaz ve 72 baytı aşamaz.");
+        } else {
+            try {
+                registration.create(coach, form, password);
+                flash.addFlashAttribute("created", form.firstName().strip() + " " + form.lastName().strip());
+                return "redirect:/ogrenciler";
+            } catch (StudentRegistration.InvalidRegistration e) {
+                model.addAttribute("problem", e.getMessage());
+            } catch (DataIntegrityViolationException e) {
+                model.addAttribute("problem", "Kayıt oluşturulamadı. E-posta adresini ve okul seçimini kontrol edin.");
+            }
+        }
+        return newStudent(form, model);
     }
 
     public record Goals(@NotBlank @Size(max=100) String university,
