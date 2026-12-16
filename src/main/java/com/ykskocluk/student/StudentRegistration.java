@@ -1,9 +1,8 @@
 package com.ykskocluk.student;
 
 import com.ykskocluk.dashboard.PanelAccount;
-import com.ykskocluk.student.entity.Ogrenci;
+import org.springframework.jdbc.core.JdbcTemplate;
 import com.ykskocluk.student.repository.*;
-import com.ykskocluk.user.entity.Kullanici;
 import com.ykskocluk.user.repository.*;
 import jakarta.validation.constraints.*;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -34,16 +33,14 @@ public class StudentRegistration {
     }
 
     private final KullaniciRepository users;
-    private final KocRepository coaches;
-    private final OgrenciRepository students;
+    private final JdbcTemplate db;
     private final OkulRepository schools;
     private final PasswordEncoder passwords;
 
-    StudentRegistration(KullaniciRepository users, KocRepository coaches, OgrenciRepository students,
+    StudentRegistration(KullaniciRepository users, JdbcTemplate db,
                         OkulRepository schools, PasswordEncoder passwords) {
         this.users = users;
-        this.coaches = coaches;
-        this.students = students;
+        this.db = db;
         this.schools = schools;
         this.passwords = passwords;
     }
@@ -56,11 +53,18 @@ public class StudentRegistration {
         if (users.existsByEmail(form.email())) {
             throw new InvalidRegistration("Bu e-posta adresiyle zaten bir hesap var.");
         }
-        var user = users.save(new Kullanici(form.firstName().strip(), form.lastName().strip(),
-                form.email(), passwords.encode(password), null, "Ogrenci"));
-        students.saveAndFlush(new Ogrenci(user, coaches.getReferenceById(coach.profileId()), school,
-                form.birthDate(), form.grade(), form.scoreType(), form.university().strip(),
-                form.department().strip(), form.rank()));
+        db.update("""
+                INSERT INTO Kullanicilar (Ad, Soyad, Email, SifreHash, Rol)
+                VALUES (?, ?, ?, ?, 'Ogrenci')
+                """, form.firstName().strip(), form.lastName().strip(), form.email(), passwords.encode(password));
+        int inserted = db.update("""
+                INSERT INTO Ogrenciler (KullaniciID, KocID, OkulID, DogumTarihi, Sinif,
+                                        PuanTuru, HedefUniversite, HedefBolum, HedefSiralama)
+                SELECT KullaniciID, ?, ?, ?, ?, ?, ?, ?, ?
+                FROM Kullanicilar WHERE Email = ? AND Rol = 'Ogrenci'
+                """, coach.profileId(), school.getOkulID(), form.birthDate(), form.grade(), form.scoreType(),
+                form.university().strip(), form.department().strip(), form.rank(), form.email());
+        if (inserted != 1) throw new InvalidRegistration("Öğrenci profili oluşturulamadı.");
     }
 
     static class InvalidRegistration extends RuntimeException {

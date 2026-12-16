@@ -128,17 +128,13 @@ public class StudentController {
     String save(@PathVariable Integer id, @ModelAttribute(value="me", binding=false) PanelAccount coach,
                 @Valid @ModelAttribute("goals") Goals goals, BindingResult result,
                 Model model, RedirectAttributes flash) {
-        var student = students.findByOgrenciIdAndKoc_KocId(id, coach.profileId())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
-        if (result.hasErrors() || !schools.existsById(goals.schoolId())) {
+        if (result.hasErrors() || schools.findById(goals.schoolId()).isEmpty()) {
             model.addAttribute("invalid", true);
             return detail(id, coach, model);
         }
-        student.setHedefUniversite(goals.university().strip());
-        student.setHedefBolum(goals.department().strip());
-        student.setHedefSiralama(goals.rank());
-        student.setPuanTuru(goals.scoreType());
-        student.setOkul(schools.getReferenceById(goals.schoolId()));
+        int changed = students.updateGoals(id, coach.profileId(), goals.schoolId(),
+                goals.university().strip(), goals.department().strip(), goals.rank(), goals.scoreType());
+        if (changed != 1) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         flash.addFlashAttribute("saved", true);
         return "redirect:/ogrenciler/" + id;
     }
